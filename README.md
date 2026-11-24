@@ -21,6 +21,7 @@ participant tracks:
 
 Each code scenario has a text twin describing the same underlying rules, so tracks are comparable.
 Design details: [docs/experiment-design.md](docs/experiment-design.md).
+Short plan for discussion with the professor: [docs/experiment-plan.md](docs/experiment-plan.md).
 
 ## Repository layout
 
@@ -38,6 +39,7 @@ data/
 docs/
   assignment.pdf        Original assignment
   experiment-design.md  Hypotheses, variables, design, counterbalancing, analysis plan
+  experiment-plan.md    One-page plan to agree on with the professor
   pilot-notes.md        Pilot sessions log
   recruitment.md        Invitation text + participant tracking (no personal data!)
   genai-usage.md        Required log of GenAI tool usage
