@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change Review Study</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <!-- 1. Welcome: neutral instructions, never say which layout is expected to be better -->
+    <section id="screen-welcome" class="screen active">
+      <h1>Change Review Study</h1>
+      <p>In this study you will see a series of short changes to rules (or to small pieces of code).
+         For each change you get a <em>request</em> describing what should change.
+         Your job is to decide whether the change does exactly what was requested, without any other changes.</p>
+      <p>Changes are shown in different visual formats. Please answer as accurately and as quickly as you can.
+         The study takes about 10–15 minutes and is anonymous.</p>
+      <!-- TODO(app): finalize wording with Workstream C after pilots -->
+      <label><input type="checkbox" id="consent"> I agree to take part and to have my anonymous answers recorded.</label>
+      <button id="btn-start" disabled>Start</button>
+    </section>
+
+    <!-- 2. Background form -->
+    <section id="screen-background" class="screen">
+      <h2>About you</h2>
+      <form id="background-form">
+        <fieldset>
+          <legend>Can you comfortably read simple code (e.g. a few lines of Python)?</legend>
+          <label><input type="radio" name="reads_code" value="yes" required> Yes</label>
+          <label><input type="radio" name="reads_code" value="no"> No</label>
+        </fieldset>
+        <label>Years of programming experience
+          <select name="programming_years">
+            <option value="0">None</option><option value="<1">Less than 1</option>
+            <option value="1-3">1–3</option><option value="3-5">3–5</option><option value=">5">More than 5</option>
+          </select>
+        </label>
+        <label>How familiar are you with tools that show differences between two versions (e.g. GitHub, Word track changes)?
+          <select name="diff_familiarity">
+            <option value="1">1 – Not at all</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5 – Very familiar</option>
+          </select>
+        </label>
+        <!-- TODO(app): agree with Workstream D which questions are really needed; keep it short -->
+        <button type="submit">Continue</button>
+      </form>
+    </section>
+
+    <!-- 3. Review task (used for practice and measured tasks) -->
+    <section id="screen-task" class="screen">
+      <p class="progress" id="task-progress"></p>
+      <div class="request"><strong>Request:</strong> <span id="task-request"></span></div>
+      <div id="task-diff"></div>
+      <p class="question">Does this modification implement the request without introducing any unintended changes?</p>
+      <div class="answers">
+        <button data-answer="yes">Yes</button>
+        <button data-answer="no">No</button>
+      </div>
+      <p id="practice-feedback" class="feedback" hidden></p>
+    </section>
+
+    <!-- 4. Between practice and measured tasks -->
+    <section id="screen-ready" class="screen">
+      <h2>Practice finished</h2>
+      <p>The real tasks start now. You will not see whether your answers are correct.</p>
+      <button id="btn-begin">Begin</button>
+    </section>
+
+    <!-- 5. Thank you -->
+    <section id="screen-done" class="screen">
+      <h2>Thank you!</h2>
+      <p>Your answers have been recorded. You can close this page.</p>
+      <p class="muted">Participant ID: <code id="done-id"></code></p>
+    </section>
+  </main>
+  <script src="diff.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

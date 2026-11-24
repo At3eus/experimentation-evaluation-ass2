@@ -1,0 +1,17 @@
+[
+  {
+    "id": "code-fare",
+    "scenario": "fare",
+    "track": "code",
+    "half": "S1",
+    "kind": "incorrect",
+    "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
+    "rows": [
+      { "before": "def fare(age, student):", "after": "def fare(age, student):" },
+      { "before": "    if age < 12: return 5", "after": "    if age < 14: return 5" },
+      { "before": "    if student: return 8", "after": "    if student: return 9" },
+      { "before": "    return 10", "after": "    return 10" }
+    ],
+    "unintended": "Student fare changed from 8 to 9"
+  }
+]

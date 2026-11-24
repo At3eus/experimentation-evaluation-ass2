@@ -1,0 +1,20 @@
+{
+  "code": {
+    "id": "code-practice",
+    "kind": "correct",
+    "request": "Change the opening hour from 9 to 8; keep everything else unchanged.",
+    "rows": [
+      { "before": "def is_open(hour):", "after": "def is_open(hour):" },
+      { "before": "    return 9 <= hour < 18", "after": "    return 8 <= hour < 18" }
+    ]
+  },
+  "text": {
+    "id": "text-practice",
+    "kind": "correct",
+    "request": "Change the opening hour from 9:00 to 8:00; keep everything else unchanged.",
+    "rows": [
+      { "before": "The library opens at 9:00.", "after": "The library opens at 8:00." },
+      { "before": "The library closes at 18:00.", "after": "The library closes at 18:00." }
+    ]
+  }
+}

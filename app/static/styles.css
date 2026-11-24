@@ -1,0 +1,25 @@
+/* TODO(app): polish. Keep both diff layouts visually identical apart from arrangement. */
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de;
+  --del-bg: #ffebe9; --del-fg: #82071e; --add-bg: #dafbe1; --add-fg: #116329;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+.screen { display: none; }
+.screen.active { display: block; }
+button { font-size: 1rem; padding: 8px 20px; margin: 8px 8px 0 0; cursor: pointer; }
+fieldset, label { display: block; margin: 12px 0; }
+.muted, .progress { color: var(--muted); }
+.request { background: #f6f8fa; border: 1px solid var(--border); padding: 12px; border-radius: 6px; }
+.question { font-weight: 600; }
+
+.diff { font-family: var(--mono); font-size: 14px; border: 1px solid var(--border); border-radius: 6px; margin: 16px 0; overflow-x: auto; }
+.line, .cell { padding: 2px 8px; white-space: pre; min-height: 1.5em; }
+.sign, .num { display: inline-block; width: 2em; color: var(--muted); user-select: none; }
+.del { background: var(--del-bg); color: var(--del-fg); }
+.add { background: var(--add-bg); color: var(--add-fg); }
+.side-by-side { display: grid; grid-template-columns: 1fr 1fr; }
+.side-by-side .head { font-weight: 600; padding: 4px 8px; background: #f6f8fa; border-bottom: 1px solid var(--border); }
+.cell.empty { background: #f6f8fa; }

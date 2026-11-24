@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Data written by the running app during development (commit only the frozen final export)
+data/raw/*.csv
+!data/raw/.gitkeep

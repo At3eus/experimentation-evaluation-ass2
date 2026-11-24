@@ -1,0 +1,16 @@
+[
+  {
+    "id": "text-fare",
+    "scenario": "fare",
+    "track": "text",
+    "half": "S1",
+    "kind": "incorrect",
+    "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
+    "rows": [
+      { "before": "If the visitor is younger than 12, the fare is CHF 5.", "after": "If the visitor is younger than 14, the fare is CHF 5." },
+      { "before": "Otherwise, if the visitor is a student, the fare is CHF 8.", "after": "Otherwise, if the visitor is a student, the fare is CHF 9." },
+      { "before": "All other visitors pay CHF 10.", "after": "All other visitors pay CHF 10." }
+    ],
+    "unintended": "Student fare changed from CHF 8 to CHF 9"
+  }
+]
