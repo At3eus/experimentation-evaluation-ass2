@@ -23,6 +23,9 @@ Each code scenario has a text twin describing the same underlying rules, so trac
 Design details: [docs/experiment-design.md](docs/experiment-design.md).
 Short plan for discussion with the professor: [docs/experiment-plan.md](docs/experiment-plan.md).
 
+> **Note (24 Nov):** the statistics in both docs are out of date. We use **only techniques from
+> Lectures 3–8** (z-based CI and z-test). The decisions in sections 1 and 6 below take precedence until the docs are rewritten.
+
 ## Repository layout
 
 ```
@@ -71,32 +74,45 @@ python analyze.py ../data/raw/responses.csv
 Tick items as they are completed (`[x]`). Put your name next to an item when you take it.
 
 ### 1. Experiment design — owner: Workstream D (everyone reviews)
-- [ ] Finalize hypotheses, variables and design in `docs/experiment-design.md`
-- [ ] Decide final number of scenarios per track (proposal: **16** = 8 correct + 8 incorrect)
-- [ ] Decide counterbalancing scheme (proposal: two lists A/B, see design doc)
-- [ ] Decide time handling rules (incorrect answers, outliers, timeout) **before** collecting data
+- [x] Hypotheses: two-tailed, α = 0.05. H0: there is no difference between unified and side-by-side in
+      (a) accuracy and (b) response time on correct answers
+- [x] Scenarios per track: **16** = 8 correct + 8 incorrect. **Everyone in a track gets the same 16 scenarios**,
+      each one seen exactly once
+- [x] Counterbalancing: halves S1/S2 (4 correct + 4 incorrect each). List A sees S1 unified + S2 side-by-side,
+      list B sees the reverse. Layouts are **mixed in random task order** (not blocked)
+- [x] Time handling: response time is analysed on **correct answers only**. Task times above **Q3 + 1.5·IQR**
+      (per track) are removed and the count is reported
+- [ ] Rewrite the statistics parts of `docs/experiment-design.md` and `docs/experiment-plan.md` to use only
+      Lectures 3–8 techniques (see section 6). Remove Shapiro-Wilk, Wilcoxon, t-test, Cohen's d / rank-biserial, the MAD rule and GLMM/LMM
 - [ ] Decide deployment option: (a) hosted link, (b) local program, (c) our laptop
 
 ### 2. Experimental tasks — owner: Workstream B
 - [ ] Write 16 **code** scenarios in `app/tasks/code_tasks.json`
 - [ ] Write 16 matching **text** scenarios in `app/tasks/text_tasks.json` (same `scenario` ids)
-- [ ] Half correct (only requested change), half incorrect (≥1 unintended change)
-- [ ] Keep length/complexity similar (e.g. 4–8 lines, 1–2 changed lines each)
+- [ ] Half correct (only the requested change), half incorrect (exactly 1 unintended change)
+- [ ] Every scenario changes **exactly 2 lines**. A correct scenario has 2 requested edits; an incorrect one has
+      1 requested + 1 unintended edit. This way the number of changes doesn't give the answer away
+- [ ] Keep length/complexity **similar** (4–8 lines). Difficulty must **not** increase across tasks (assignment
+      text: "Keep the scenarios reasonably similar in complexity and length")
+- [ ] Split into halves S1/S2 (4 correct + 4 incorrect each), matched in difficulty
 - [ ] Vary the *kind* of unintended change (changed number, changed condition, removed rule, extra rule)
-- [ ] One practice task per track in `app/tasks/practice.json` (not analyzed)
+- [ ] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)
 - [ ] Cross-check every scenario: expected answer is unambiguous
 
 ### 3. Web application — owner: Workstream A
 - [ ] Welcome page with **neutral** instructions (never hint which layout is “better”)
 - [ ] Consent checkbox + anonymous participant ID (generated, not entered)
 - [ ] Background form: programming experience, familiarity with diff tools, “Can you comfortably read simple code?” → track
-- [ ] Practice task (feedback allowed here only)
+- [ ] Practice task in **both** layouts (feedback allowed here only). Currently unified only
 - [ ] Task loop: change request + diff (unified **or** side-by-side) + question *“Does this modification implement the request without introducing any unintended changes?”* → Yes / No
 - [ ] No correctness feedback during measured tasks
 - [ ] Record answer, correctness, response time (ms), layout, position, list
+- [ ] **Keep the answer key on the server**: strip `kind` and `unintended` before sending tasks to the browser
+      (`server.py` line 97), and compute `correct` on the server (`server.py` line 114). Today the browser can see the answers
+- [ ] Start the timer only once the diff is visible on screen
 - [ ] Unified + side-by-side renderers (`app/static/diff.js`) — identical colors/fonts in both
-- [ ] Balanced assignment to list A/B within each track
-- [ ] Persist data on server + CSV export (`/api/export`)
+- [ ] Balanced assignment to list A/B within each track; layouts mixed in random task order
+- [ ] Persist data on server + CSV export (`/api/export`), protected by a token
 - [ ] Handle refresh / back button (don't lose or duplicate data)
 - [ ] Test on desktop browsers (Chrome, Firefox, Safari); decide whether to block mobile
 - [ ] Deploy (if option a) and test end-to-end with a fake participant
@@ -109,28 +125,40 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 ### 5. Recruitment & data collection — owner: Workstream C (everyone recruits)
 - [ ] Write invitation text in `docs/recruitment.md`
 - [ ] **Invite Gabriele and Giuseppe** (mandatory)
-- [ ] Reach ≥ **20 participants** total, ideally ≥ **10 per track**
+- [ ] Reach ≥ **20 participants** total, ideally ≥ **10 per track** (Gabriele and Giuseppe count; pilots don't)
 - [ ] Track progress per track (counts only, no names)
 - [ ] Export final CSV to `data/raw/` and freeze it
 
 ### 6. Analysis — owner: Workstream D
-- [ ] Data cleaning: remove pilot/test runs, incomplete sessions; apply outlier rule
-- [ ] Descriptive stats: accuracy and time per layout, per track, per kind (correct/incorrect)
-- [ ] Plots: accuracy bar chart with CIs, time box/violin plots, per-participant paired plot
-- [ ] Accuracy test (paired, per participant) + effect size
-- [ ] Time test on correct answers only (paired) + effect size
-- [ ] Separate the analyses for accuracy vs speed; check speed–accuracy trade-off
-- [ ] Cohort-specific analysis (code vs text) and layout × track interaction
-- [ ] Optional: mixed-effects models (participant + scenario as random effects)
+**Use only techniques from Lectures 3–8.** No t-test, Wilcoxon, Shapiro-Wilk, effect sizes or mixed models.
+
+- [ ] Data cleaning: remove pilot/test runs and incomplete sessions. Time is measured on correct answers only;
+      drop task times > Q3 + 1.5·IQR (per track) and report how many were dropped
+- [ ] Per participant and layout: accuracy (% correct) and median response time
+- [ ] Descriptive stats per layout and track: mean, median, SD, IQR, range
+- [ ] Plots (axes labelled, with units): boxplots of accuracy and time by layout and track; histogram of the
+      per-participant differences
+- [ ] Inference on paired differences: per participant d = side-by-side − unified; SE = SD(d)/√N;
+      95% CI = mean(d) ± 1.96·SE; z = mean(d)/SE; two-tailed, α = 0.05 → reject H0 if |z| > 1.96
+- [ ] **Main tests:** accuracy and time over all participants (2 tests). Per-track results (code / text) are secondary
+- [ ] Report accuracy and time side by side (speed–accuracy trade-off)
+- [ ] Update `analysis/analyze.py` and `analysis/requirements.txt` accordingly (drop libraries no longer needed)
 - [ ] Every test used must be explainable by every team member
 
 ### 7. Report — owner: everyone, coordinated by Workstream D
 - [ ] Use the official template: <https://docs.google.com/document/d/15bMj3uRYM_1-wCPNZNBcXN3XaaIgWIdU_XxSeQloqb4/edit?usp=sharing>
 - [ ] Sections: introduction/RQ, design, tasks, participants, procedure, results, threats to validity, conclusion
 - [ ] State clearly how incorrect answers and long times were handled
+- [ ] Threats to validity: mention N < 30 (the slides assume N ≥ 30 for z-methods) and that several tests were run
 - [ ] Keep it short and focused (graded better than long reports)
 - [ ] Document GenAI usage in detail (from `docs/genai-usage.md`)
 - [ ] Final proofread, export PDF, submit on iCorsi
+
+### 8. Questions for the professor — owner: everyone
+- [ ] We will have about 20 participants (about 10 per track). The slides say the z-test and the z-based CI need
+      N ≥ 30. Can we still use them?
+- [ ] Each participant sees both layouts. Can we take each person's difference (side-by-side − unified) and run
+      the z-test on those differences?
 
 ---
 
@@ -149,8 +177,8 @@ Names:
 
 | Workstream | Member |
 |---|---|
-| A | _TBD_ |
-| B | _TBD_ |
+| A | Pavlo Harabadzhiiev |
+| B | Vladyslav Nechaiev |
 | C | _TBD_ |
 | D | _TBD_ |
 
