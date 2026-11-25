@@ -157,13 +157,17 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 
 - [ ] Data cleaning: remove pilot/test runs and incomplete sessions. Time is measured on correct answers only;
       drop task times > Q3 + 1.5·IQR (per track) and report how many were dropped
-- [ ] Per participant and layout: accuracy (% correct) and median response time
-- [ ] Descriptive stats per layout and track: mean, median, SD, IQR, range
-- [ ] Plots (axes labelled, with units): boxplots of accuracy and time by layout and track; histogram of the
-      per-participant differences
-- [ ] Inference on paired differences: per participant d = side-by-side − unified; SE = SD(d)/√N;
-      95% CI = mean(d) ± 1.96·SE; z = mean(d)/SE; two-tailed, α = 0.05 → reject H0 if |z| > 1.96
-- [ ] **Main tests:** accuracy and time over all participants (2 tests). Per-track results (code / text) are secondary
+- [ ] **N = data points (task responses), not participants** (prof, 25 Nov). For example, 20 participants × 8 tasks
+      per layout = 160 data points per layout (about 80 per track), so N ≥ 30 holds and the z-methods apply
+- [ ] Descriptive stats per layout and track, over all task responses: accuracy (% correct); time mean, median,
+      SD, IQR, range
+- [ ] Plots (axes labelled, with units): accuracy by layout and track; boxplots and histograms of response time
+      by layout and track
+- [ ] 95% CI: mean ± 1.96·SD/√N per layout
+- [ ] z-test unified vs side-by-side: two-tailed, α = 0.05. **No per-participant differences needed** (prof). The exact
+      procedure is taught in the next lecture; for now just collect the data
+- [ ] 6 tests: accuracy and time, each overall, for the code track and for the text track. α = 0.05 for each,
+      no correction (prof: p-value correction is not part of this course)
 - [ ] Report accuracy and time side by side (speed–accuracy trade-off)
 - [ ] Update `analysis/analyze.py` and `analysis/requirements.txt` accordingly (drop libraries no longer needed)
 - [ ] Every test used must be explainable by every team member
@@ -172,16 +176,17 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [ ] Use the official template: <https://docs.google.com/document/d/15bMj3uRYM_1-wCPNZNBcXN3XaaIgWIdU_XxSeQloqb4/edit?usp=sharing>
 - [ ] Sections: introduction/RQ, design, tasks, participants, procedure, results, threats to validity, conclusion
 - [ ] State clearly how incorrect answers and long times were handled
-- [ ] Threats to validity: mention N < 30 (the slides assume N ≥ 30 for z-methods) and that several tests were run
+- [ ] Threats to validity: mention the convenience sample and that 6 tests were run without p-value correction
 - [ ] Keep it short and focused (graded better than long reports)
 - [ ] Document GenAI usage in detail (from `docs/genai-usage.md`)
 - [ ] Final proofread, export PDF, submit on iCorsi
 
-### 8. Questions for the professor — owner: everyone
-- [ ] We will have about 20 participants (about 10 per track). The slides say the z-test and the z-based CI need
-      N ≥ 30. Can we still use them?
-- [ ] Each participant sees both layouts. Can we take each person's difference (side-by-side − unified) and run
-      the z-test on those differences?
+### 8. Questions for the professor — answered 25 Nov
+- [x] *Can we use z-methods with about 20 participants (N ≥ 30 rule)?* Yes. N counts data points, not participants:
+      20 × 8 tasks = 160 per layout.
+- [x] *Should we run the z-test on per-participant differences?* No, differences aren't needed. The z-test will be
+      covered in the next lecture; for now, collect the data.
+- [x] *Is α = 0.05 fine for all 6 tests?* Yes. P-value correction exists but is not part of this course.
 
 ---
 
