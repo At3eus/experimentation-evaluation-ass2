@@ -7,9 +7,11 @@ Plan (see docs/experiment-design.md -> "Analysis plan"):
   1. Load + clean (drop pilots, incomplete sessions)
   2. Descriptive statistics (accuracy, time) per layout / track / kind
   3. Plots -> report/figures/
-  4. Accuracy: paired test on per-participant accuracy (unified vs side-by-side)
-  5. Time: paired test on per-participant median time, correct answers only, after outlier removal
-  6. Per-track analyses + layout x track (optional mixed models)
+  4. Accuracy: z-test + 95% CI on per-participant differences (side-by-side - unified)
+  5. Time: same, on per-participant median time (correct answers only, outliers removed)
+  6. Same tests within each track (secondary)
+
+Only techniques from Lectures 3-8 (z-based CI and z-test).
 """
 
 from __future__ import annotations
@@ -24,8 +26,8 @@ FIGURES = ROOT / "report" / "figures"
 PROCESSED = ROOT / "data" / "processed"
 
 N_TASKS = 16              # TODO(analysis): keep in sync with the final number of scenarios
-TIME_CAP_MS = 180_000     # TODO(analysis): agree on hard cap before data collection
-MAD_K = 3                 # responses > median + MAD_K * MAD (per participant) are outliers
+IQR_K = 1.5               # task times > Q3 + IQR_K * IQR (per track, both layouts) are outliers
+Z_CRIT = 1.96             # two-tailed, alpha = 0.05
 
 
 def load(responses_path: str, participants_path: str | None) -> pd.DataFrame:
@@ -48,7 +50,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 def mark_time_outliers(df: pd.DataFrame) -> pd.DataFrame:
     """Add a boolean column `time_outlier`.
 
-    TODO(analysis): flag time_ms > TIME_CAP_MS or > per-participant median + MAD_K * MAD.
+    TODO(analysis): among correct answers, flag time_ms > Q3 + IQR_K * IQR,
+    with Q1/Q3 computed per track over both layouts together.
     Report the number of flagged responses in the report.
     """
     df["time_outlier"] = False
@@ -57,43 +60,41 @@ def mark_time_outliers(df: pd.DataFrame) -> pd.DataFrame:
 
 def descriptives(df: pd.DataFrame) -> None:
     """TODO(analysis): tables of
-    - accuracy (mean, sd) by layout, by layout x track, by layout x kind
-    - time (median, IQR) by layout, by layout x track — correct answers only, outliers removed
+    - per participant and layout: accuracy (% correct) and median time (correct answers, outliers removed)
+    - mean, median, SD, IQR, range of those values by layout and by layout x track
     - number of participants per track and per list
     """
 
 
 def plots(df: pd.DataFrame) -> None:
     """TODO(analysis): save to FIGURES
-    - accuracy by layout (and track) with 95% CI
-    - time distribution by layout (box/violin), log scale if skewed
-    - per-participant paired lines (unified vs side-by-side) for accuracy and time
+    - boxplots of accuracy and of time by layout and track (axes labelled, with units)
+    - histogram of per-participant differences (side-by-side - unified)
     """
     FIGURES.mkdir(parents=True, exist_ok=True)
 
 
+def z_test_paired(d: pd.Series) -> dict:
+    """z-test and 95% CI on paired differences d (one value per participant).
+
+    TODO(analysis): SE = d.std() / sqrt(N); CI = d.mean() +- Z_CRIT * SE; z = d.mean() / SE;
+    reject H0 if |z| > Z_CRIT. Return mean, SE, CI, z, decision.
+    """
+    raise NotImplementedError
+
+
 def test_accuracy(df: pd.DataFrame) -> None:
     """TODO(analysis):
-    per participant: accuracy_unified, accuracy_sbs
-    -> Shapiro-Wilk on differences -> paired t-test or Wilcoxon signed-rank (scipy.stats)
-    -> effect size (Cohen's d or matched-pairs rank-biserial r)
-    Repeat per track.
+    per participant: d = accuracy_side_by_side - accuracy_unified -> z_test_paired(d)
+    All participants = main test; per track = secondary.
     """
 
 
 def test_time(df: pd.DataFrame) -> None:
     """TODO(analysis):
-    keep correct answers, drop outliers
-    per participant: median time per layout -> Wilcoxon signed-rank + effect size
-    Repeat per track. Also check speed-accuracy trade-off.
-    """
-
-
-def mixed_models(df: pd.DataFrame) -> None:
-    """Optional. TODO(analysis):
-    correct ~ layout * track + (1|participant) + (1|scenario)   (logistic)
-    log(time) ~ layout * track + (1|participant) + (1|scenario)  (linear, statsmodels MixedLM)
-    Only include if every team member can explain it.
+    correct answers only, outliers removed
+    per participant: d = median_time_side_by_side - median_time_unified -> z_test_paired(d)
+    All participants = main test; per track = secondary. Report next to accuracy (speed-accuracy trade-off).
     """
 
 
@@ -110,7 +111,6 @@ def main() -> None:
     plots(df)
     test_accuracy(df)
     test_time(df)
-    mixed_models(df)
 
 
 if __name__ == "__main__":

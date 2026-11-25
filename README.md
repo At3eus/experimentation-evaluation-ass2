@@ -21,10 +21,6 @@ participant tracks:
 
 Each code scenario has a text twin describing the same underlying rules, so tracks are comparable.
 Design details: [docs/experiment-design.md](docs/experiment-design.md).
-Short plan for discussion with the professor: [docs/experiment-plan.md](docs/experiment-plan.md).
-
-> **Note (24 Nov):** the statistics in both docs are out of date. We use **only techniques from
-> Lectures 3–8** (z-based CI and z-test). The decisions in sections 1 and 6 below take precedence until the docs are rewritten.
 
 ## Repository layout
 
@@ -42,7 +38,6 @@ data/
 docs/
   assignment.pdf        Original assignment
   experiment-design.md  Hypotheses, variables, design, counterbalancing, analysis plan
-  experiment-plan.md    One-page plan to agree on with the professor
   pilot-notes.md        Pilot sessions log
   recruitment.md        Invitation text + participant tracking (no personal data!)
   genai-usage.md        Required log of GenAI tool usage
@@ -82,8 +77,7 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
       list B sees the reverse. Layouts are **mixed in random task order** (not blocked)
 - [x] Time handling: response time is analysed on **correct answers only**. Task times above **Q3 + 1.5·IQR**
       (per track) are removed and the count is reported
-- [ ] Rewrite the statistics parts of `docs/experiment-design.md` and `docs/experiment-plan.md` to use only
-      Lectures 3–8 techniques (see section 6). Remove Shapiro-Wilk, Wilcoxon, t-test, Cohen's d / rank-biserial, the MAD rule and GLMM/LMM
+- [x] `docs/experiment-design.md` rewritten with the decisions above and the Lectures 3–8 analysis plan
 - [ ] Decide deployment option: (a) hosted link, (b) local program, (c) our laptop
 
 ### 2. Experimental tasks — owner: Workstream B
