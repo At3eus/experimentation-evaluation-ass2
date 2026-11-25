@@ -16,10 +16,11 @@ fieldset, label { display: block; margin: 12px 0; }
 .question { font-weight: 600; }
 
 .diff { font-family: var(--mono); font-size: 14px; border: 1px solid var(--border); border-radius: 6px; margin: 16px 0; overflow-x: auto; }
-.line, .cell { padding: 2px 8px; white-space: pre; min-height: 1.5em; }
-.sign, .num { display: inline-block; width: 2em; color: var(--muted); user-select: none; }
+/* lines wrap instead of overflowing (long sentences in the text track); indentation is kept */
+.line, .cell { display: flex; padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; min-width: 0; }
+.sign, .num { flex: none; width: 2em; color: var(--muted); user-select: none; }
 .del { background: var(--del-bg); color: var(--del-fg); }
 .add { background: var(--add-bg); color: var(--add-fg); }
-.side-by-side { display: grid; grid-template-columns: 1fr 1fr; }
+.side-by-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .side-by-side .head { font-weight: 600; padding: 4px 8px; background: #f6f8fa; border-bottom: 1px solid var(--border); }
 .cell.empty { background: #f6f8fa; }

@@ -61,7 +61,12 @@ $("#background-form").addEventListener("submit", async e => {
 
   const { track, list } = state.participant;
   const tasks = await (await fetch(`/api/tasks/${track}`)).json();
-  state.tasks = shuffle(assignLayouts(tasks, list));
+  // Normal tasks first in random order, then the hard ones (difficulty: "hard") in random order.
+  const withLayout = assignLayouts(tasks, list);
+  state.tasks = [
+    ...shuffle(withLayout.filter(t => t.difficulty !== "hard")),
+    ...shuffle(withLayout.filter(t => t.difficulty === "hard")),
+  ];
   // TODO(app): decide whether to constrain the shuffle (e.g. max 3 same layout in a row)
 
   state.practiceTask = await (await fetch(`/api/practice/${track}`)).json();

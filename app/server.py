@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,7 +35,7 @@ PARTICIPANT_FIELDS = [
     "diff_familiarity", "is_pilot", "started_at",
 ]
 
-app = Flask(__name__, static_folder="static")
+app = Flask(__name__, static_folder="static", static_url_path="")
 
 
 def load_tasks(track: str) -> list[dict]:
@@ -133,4 +134,5 @@ def export_csv(name: str):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    # macOS uses port 5000 for AirPlay, so the default is 5050
+    app.run(debug=True, port=int(os.environ.get("PORT", 5050)))

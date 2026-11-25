@@ -10,6 +10,7 @@ with the **same `scenario` id**.
   "track": "code",            // "code" | "text"
   "half": "S1",               // "S1" | "S2"  -> counterbalancing half (see docs/experiment-design.md)
   "kind": "incorrect",        // "correct" (only requested change) | "incorrect" (>=1 unintended change)
+  "difficulty": "normal",     // "normal" | "hard" -> hard tasks are shown last
   "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
   "rows": [                   // aligned rows; both renderers are built from these
     { "before": "def fare(age, student):", "after": "def fare(age, student):" },  // unchanged

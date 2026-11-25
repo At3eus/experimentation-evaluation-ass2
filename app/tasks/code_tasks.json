@@ -1,17 +1,482 @@
 [
   {
-    "id": "code-fare",
-    "scenario": "fare",
+    "id": "code-library-fee",
+    "scenario": "library-fee",
+    "track": "code",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else.",
+    "rows": [
+      {
+        "before": "def late_fee(days, member):",
+        "after": "def late_fee(days, member):"
+      },
+      {
+        "before": "    if days <= 0: return 0",
+        "after": "    if days <= 0: return 0"
+      },
+      {
+        "before": "    if member: return days * 0.25",
+        "after": "    if member: return days * 0.50"
+      },
+      {
+        "before": "    return days * 0.50",
+        "after": "    return days * 1.00"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-parking",
+    "scenario": "parking",
+    "track": "code",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays.",
+    "rows": [
+      {
+        "before": "def parking_price(hours, weekend):",
+        "after": "def parking_price(hours, weekend):"
+      },
+      {
+        "before": "    if hours <= 0.5: return 0",
+        "after": "    if hours <= 0.5: return 0"
+      },
+      {
+        "before": "    if weekend: return hours * 1",
+        "after": "    if weekend: return hours * 2"
+      },
+      {
+        "before": "    return hours * 2",
+        "after": "    return hours * 3"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-cinema",
+    "scenario": "cinema",
+    "track": "code",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Raise the child age limit from 12 to 14, and give the senior price from age 65 instead of 70.",
+    "rows": [
+      {
+        "before": "def ticket(age):",
+        "after": "def ticket(age):"
+      },
+      {
+        "before": "    if age < 12: return 8",
+        "after": "    if age < 14: return 8"
+      },
+      {
+        "before": "    if age >= 70: return 10",
+        "after": "    if age >= 65: return 10"
+      },
+      {
+        "before": "    return 15",
+        "after": "    return 15"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-delivery",
+    "scenario": "delivery",
+    "track": "code",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "hard",
+    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 5 to CHF 7.",
+    "rows": [
+      {
+        "before": "def delivery_fee(total, express):",
+        "after": "def delivery_fee(total, express):"
+      },
+      {
+        "before": "    if express: return 15",
+        "after": "    if express: return 15"
+      },
+      {
+        "before": "    if total >= 50: return 0",
+        "after": "    if total > 50: return 0"
+      },
+      {
+        "before": "    return 5",
+        "after": "    return 7"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-gym",
+    "scenario": "gym",
     "track": "code",
     "half": "S1",
     "kind": "incorrect",
-    "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
+    "difficulty": "hard",
+    "request": "On weekdays, let members enter from 6:00 instead of 7:00; keep everything else unchanged.",
     "rows": [
-      { "before": "def fare(age, student):", "after": "def fare(age, student):" },
-      { "before": "    if age < 12: return 5", "after": "    if age < 14: return 5" },
-      { "before": "    if student: return 8", "after": "    if student: return 9" },
-      { "before": "    return 10", "after": "    return 10" }
+      {
+        "before": "def can_enter(hour, member, weekend):",
+        "after": "def can_enter(hour, member, weekend):"
+      },
+      {
+        "before": "    if not member: return False",
+        "after": "    if not member: return False"
+      },
+      {
+        "before": "    if weekend and hour < 8: return False",
+        "after": "    if weekend and hour <= 8: return False"
+      },
+      {
+        "before": "    if not weekend and hour < 7: return False",
+        "after": "    if not weekend and hour < 6: return False"
+      },
+      {
+        "before": "    if hour >= 22: return False",
+        "after": "    if hour >= 22: return False"
+      },
+      {
+        "before": "    return True",
+        "after": "    return True"
+      }
     ],
-    "unintended": "Student fare changed from 8 to 9"
+    "unintended": "Weekend opening boundary changed: entry at exactly 8:00 no longer allowed (< became <=)"
+  },
+  {
+    "id": "code-event",
+    "scenario": "event",
+    "track": "code",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Raise the maximum group size from 4 to 6; keep all other rules.",
+    "rows": [
+      {
+        "before": "def can_register(age, group_size, paid):",
+        "after": "def can_register(age, group_size, paid):"
+      },
+      {
+        "before": "    if age < 16: return False",
+        "after": "    if age < 16: return False"
+      },
+      {
+        "before": "    if group_size > 4: return False",
+        "after": "    if group_size > 6: return False"
+      },
+      {
+        "before": "    if not paid: return False",
+        "after": null
+      },
+      {
+        "before": "    return True",
+        "after": "    return True"
+      }
+    ],
+    "unintended": "Payment rule removed"
+  },
+  {
+    "id": "code-pool",
+    "scenario": "pool",
+    "track": "code",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Lower the child price from CHF 6 to CHF 4; keep all other prices unchanged.",
+    "rows": [
+      {
+        "before": "def pool_price(age, evening):",
+        "after": "def pool_price(age, evening):"
+      },
+      {
+        "before": "    if age < 16: return 6",
+        "after": "    if age < 16: return 4"
+      },
+      {
+        "before": "    if evening: return 7",
+        "after": "    if evening: return 8"
+      },
+      {
+        "before": "    return 9",
+        "after": "    return 9"
+      }
+    ],
+    "unintended": "Evening adult price changed from 7 to 8"
+  },
+  {
+    "id": "code-hotel",
+    "scenario": "hotel",
+    "track": "code",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Move the check-in start from 15:00 to 14:00; keep all other rules.",
+    "rows": [
+      {
+        "before": "def can_check_in(hour, has_booking):",
+        "after": "def can_check_in(hour, has_booking):"
+      },
+      {
+        "before": "    if not has_booking: return False",
+        "after": "    if not has_booking: return False"
+      },
+      {
+        "before": "    if hour < 15: return False",
+        "after": "    if hour < 14: return False"
+      },
+      {
+        "before": null,
+        "after": "    if hour >= 23: return False"
+      },
+      {
+        "before": "    return True",
+        "after": "    return True"
+      }
+    ],
+    "unintended": "New rule added: no check-in from 23:00"
+  },
+  {
+    "id": "code-bike",
+    "scenario": "bike",
+    "track": "code",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour.",
+    "rows": [
+      {
+        "before": "def bike_cost(hours, electric):",
+        "after": "def bike_cost(hours, electric):"
+      },
+      {
+        "before": "    deposit = 50",
+        "after": "    deposit = 80"
+      },
+      {
+        "before": "    if electric: return deposit + hours * 12",
+        "after": "    if electric: return deposit + hours * 15"
+      },
+      {
+        "before": "    return deposit + hours * 8",
+        "after": "    return deposit + hours * 8"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-museum",
+    "scenario": "museum",
+    "track": "code",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep the closing times.",
+    "rows": [
+      {
+        "before": "def is_open(day, hour):",
+        "after": "def is_open(day, hour):"
+      },
+      {
+        "before": "    if day == \"Monday\": return False",
+        "after": "    if day == \"Monday\": return False"
+      },
+      {
+        "before": "    if day == \"Sunday\": return 11 <= hour < 17",
+        "after": "    if day == \"Sunday\": return 10 <= hour < 17"
+      },
+      {
+        "before": "    return 9 <= hour < 18",
+        "after": "    return 8 <= hour < 18"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-coffee",
+    "scenario": "coffee",
+    "track": "code",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6.",
+    "rows": [
+      {
+        "before": "def coffee_price(stamps, size):",
+        "after": "def coffee_price(stamps, size):"
+      },
+      {
+        "before": "    if stamps >= 10: return 0",
+        "after": "    if stamps >= 8: return 0"
+      },
+      {
+        "before": "    if size == \"large\": return 5",
+        "after": "    if size == \"large\": return 6"
+      },
+      {
+        "before": "    return 4",
+        "after": "    return 4"
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-grades",
+    "scenario": "grades",
+    "track": "code",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "hard",
+    "request": "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points.",
+    "rows": [
+      {
+        "before": "def grade(points):",
+        "after": "def grade(points):"
+      },
+      {
+        "before": "    if points >= 90: return \"A\"",
+        "after": "    if points > 90: return \"A\""
+      },
+      {
+        "before": "    if points >= 75: return \"B\"",
+        "after": "    if points >= 75: return \"B\""
+      },
+      {
+        "before": "    if points >= 60: return \"C\"",
+        "after": "    if points >= 55: return \"C\""
+      },
+      {
+        "before": "    return \"F\"",
+        "after": "    return \"F\""
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "code-phone",
+    "scenario": "phone",
+    "track": "code",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Increase the included data from 5 GB to 10 GB; keep the prices unchanged.",
+    "rows": [
+      {
+        "before": "def monthly_cost(gb_used):",
+        "after": "def monthly_cost(gb_used):"
+      },
+      {
+        "before": "    included = 5",
+        "after": "    included = 10"
+      },
+      {
+        "before": "    base = 30",
+        "after": "    base = 35"
+      },
+      {
+        "before": "    if gb_used <= included: return base",
+        "after": "    if gb_used <= included: return base"
+      },
+      {
+        "before": "    return base + (gb_used - included) * 2",
+        "after": "    return base + (gb_used - included) * 2"
+      }
+    ],
+    "unintended": "Monthly price changed from 30 to 35"
+  },
+  {
+    "id": "code-borrowing",
+    "scenario": "borrowing",
+    "track": "code",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "hard",
+    "request": "Allow members to borrow up to 8 books instead of 5; keep all other rules.",
+    "rows": [
+      {
+        "before": "def can_borrow(count, member, has_fines):",
+        "after": "def can_borrow(count, member, has_fines):"
+      },
+      {
+        "before": "    if has_fines: return False",
+        "after": "    if has_fines: return False"
+      },
+      {
+        "before": "    if member: return count <= 5",
+        "after": "    if member: return count <= 8"
+      },
+      {
+        "before": "    return count <= 2",
+        "after": "    return count < 2"
+      }
+    ],
+    "unintended": "Non-member limit boundary changed (<= 2 became < 2)"
+  },
+  {
+    "id": "code-car-rental",
+    "scenario": "car-rental",
+    "track": "code",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Lower the minimum driver age from 21 to 20; keep all other requirements.",
+    "rows": [
+      {
+        "before": "def can_rent(age, license_years, has_card):",
+        "after": "def can_rent(age, license_years, has_card):"
+      },
+      {
+        "before": "    if age < 21: return False",
+        "after": "    if age < 20: return False"
+      },
+      {
+        "before": "    if license_years < 2: return False",
+        "after": null
+      },
+      {
+        "before": "    if not has_card: return False",
+        "after": "    if not has_card: return False"
+      },
+      {
+        "before": "    return True",
+        "after": "    return True"
+      }
+    ],
+    "unintended": "License-years rule removed"
+  },
+  {
+    "id": "code-parcel",
+    "scenario": "parcel",
+    "track": "code",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Raise the maximum parcel weight from 20 kg to 30 kg; keep all prices unchanged.",
+    "rows": [
+      {
+        "before": "def shipping(weight, international):",
+        "after": "def shipping(weight, international):"
+      },
+      {
+        "before": "    if weight > 20: return \"not accepted\"",
+        "after": "    if weight > 30: return \"not accepted\""
+      },
+      {
+        "before": "    if international: return 25",
+        "after": "    if international: return 25"
+      },
+      {
+        "before": null,
+        "after": "    if weight > 10: return 18"
+      },
+      {
+        "before": "    return 12",
+        "after": "    return 12"
+      }
+    ],
+    "unintended": "New price rule added: parcels over 10 kg cost 18"
   }
 ]

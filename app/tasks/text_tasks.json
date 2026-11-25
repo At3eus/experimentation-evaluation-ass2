@@ -1,16 +1,398 @@
 [
   {
-    "id": "text-fare",
-    "scenario": "fare",
+    "id": "text-library-fee",
+    "scenario": "library-fee",
+    "track": "text",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else.",
+    "rows": [
+      {
+        "before": "If the book is returned on time, there is no fee.",
+        "after": "If the book is returned on time, there is no fee."
+      },
+      {
+        "before": "Members pay CHF 0.25 per late day.",
+        "after": "Members pay CHF 0.50 per late day."
+      },
+      {
+        "before": "Everyone else pays CHF 0.50 per late day.",
+        "after": "Everyone else pays CHF 1.00 per late day."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-parking",
+    "scenario": "parking",
+    "track": "text",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays.",
+    "rows": [
+      {
+        "before": "Parking up to 30 minutes is free.",
+        "after": "Parking up to 30 minutes is free."
+      },
+      {
+        "before": "On weekends, parking costs CHF 1 per hour.",
+        "after": "On weekends, parking costs CHF 2 per hour."
+      },
+      {
+        "before": "On weekdays, parking costs CHF 2 per hour.",
+        "after": "On weekdays, parking costs CHF 3 per hour."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-cinema",
+    "scenario": "cinema",
+    "track": "text",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Raise the child age limit from 12 to 14, and give the senior price from age 65 instead of 70.",
+    "rows": [
+      {
+        "before": "Children under 12 pay CHF 8.",
+        "after": "Children under 14 pay CHF 8."
+      },
+      {
+        "before": "Visitors aged 70 or older pay CHF 10.",
+        "after": "Visitors aged 65 or older pay CHF 10."
+      },
+      {
+        "before": "Everyone else pays CHF 15.",
+        "after": "Everyone else pays CHF 15."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-delivery",
+    "scenario": "delivery",
+    "track": "text",
+    "half": "S1",
+    "kind": "correct",
+    "difficulty": "hard",
+    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 5 to CHF 7.",
+    "rows": [
+      {
+        "before": "Express delivery costs CHF 15.",
+        "after": "Express delivery costs CHF 15."
+      },
+      {
+        "before": "Orders of CHF 50 or more are delivered for free.",
+        "after": "Orders over CHF 50 are delivered for free."
+      },
+      {
+        "before": "Other orders pay CHF 5 for delivery.",
+        "after": "Other orders pay CHF 7 for delivery."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-gym",
+    "scenario": "gym",
     "track": "text",
     "half": "S1",
     "kind": "incorrect",
-    "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
+    "difficulty": "hard",
+    "request": "On weekdays, let members enter from 6:00 instead of 7:00; keep everything else unchanged.",
     "rows": [
-      { "before": "If the visitor is younger than 12, the fare is CHF 5.", "after": "If the visitor is younger than 14, the fare is CHF 5." },
-      { "before": "Otherwise, if the visitor is a student, the fare is CHF 8.", "after": "Otherwise, if the visitor is a student, the fare is CHF 9." },
-      { "before": "All other visitors pay CHF 10.", "after": "All other visitors pay CHF 10." }
+      {
+        "before": "Only members can enter the gym.",
+        "after": "Only members can enter the gym."
+      },
+      {
+        "before": "On weekends, entry is allowed from 8:00.",
+        "after": "On weekends, entry is allowed after 8:00."
+      },
+      {
+        "before": "On weekdays, entry is allowed from 7:00.",
+        "after": "On weekdays, entry is allowed from 6:00."
+      },
+      {
+        "before": "The gym closes at 22:00.",
+        "after": "The gym closes at 22:00."
+      }
     ],
-    "unintended": "Student fare changed from CHF 8 to CHF 9"
+    "unintended": "Weekend opening boundary changed: entry at exactly 8:00 no longer allowed (< became <=)"
+  },
+  {
+    "id": "text-event",
+    "scenario": "event",
+    "track": "text",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Raise the maximum group size from 4 to 6; keep all other rules.",
+    "rows": [
+      {
+        "before": "Participants must be at least 16 years old.",
+        "after": "Participants must be at least 16 years old."
+      },
+      {
+        "before": "Groups can have at most 4 people.",
+        "after": "Groups can have at most 6 people."
+      },
+      {
+        "before": "Registration requires payment.",
+        "after": null
+      }
+    ],
+    "unintended": "Payment rule removed"
+  },
+  {
+    "id": "text-pool",
+    "scenario": "pool",
+    "track": "text",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Lower the child price from CHF 6 to CHF 4; keep all other prices unchanged.",
+    "rows": [
+      {
+        "before": "Children under 16 pay CHF 6.",
+        "after": "Children under 16 pay CHF 4."
+      },
+      {
+        "before": "In the evening, adults pay CHF 7.",
+        "after": "In the evening, adults pay CHF 8."
+      },
+      {
+        "before": "At other times, adults pay CHF 9.",
+        "after": "At other times, adults pay CHF 9."
+      }
+    ],
+    "unintended": "Evening adult price changed from 7 to 8"
+  },
+  {
+    "id": "text-hotel",
+    "scenario": "hotel",
+    "track": "text",
+    "half": "S1",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Move the check-in start from 15:00 to 14:00; keep all other rules.",
+    "rows": [
+      {
+        "before": "Guests need a booking to check in.",
+        "after": "Guests need a booking to check in."
+      },
+      {
+        "before": "Check-in is not possible before 15:00.",
+        "after": "Check-in is not possible before 14:00."
+      },
+      {
+        "before": null,
+        "after": "Check-in is not possible from 23:00."
+      }
+    ],
+    "unintended": "New rule added: no check-in from 23:00"
+  },
+  {
+    "id": "text-bike",
+    "scenario": "bike",
+    "track": "text",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour.",
+    "rows": [
+      {
+        "before": "Every rental requires a deposit of CHF 50.",
+        "after": "Every rental requires a deposit of CHF 80."
+      },
+      {
+        "before": "Electric bikes cost CHF 12 per hour.",
+        "after": "Electric bikes cost CHF 15 per hour."
+      },
+      {
+        "before": "Regular bikes cost CHF 8 per hour.",
+        "after": "Regular bikes cost CHF 8 per hour."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-museum",
+    "scenario": "museum",
+    "track": "text",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep the closing times.",
+    "rows": [
+      {
+        "before": "The museum is closed on Mondays.",
+        "after": "The museum is closed on Mondays."
+      },
+      {
+        "before": "On Sundays, it is open from 11:00 to 17:00.",
+        "after": "On Sundays, it is open from 10:00 to 17:00."
+      },
+      {
+        "before": "On other days, it is open from 9:00 to 18:00.",
+        "after": "On other days, it is open from 8:00 to 18:00."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-coffee",
+    "scenario": "coffee",
+    "track": "text",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "normal",
+    "request": "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6.",
+    "rows": [
+      {
+        "before": "With 10 or more stamps, the coffee is free.",
+        "after": "With 8 or more stamps, the coffee is free."
+      },
+      {
+        "before": "A large coffee costs CHF 5.",
+        "after": "A large coffee costs CHF 6."
+      },
+      {
+        "before": "A regular coffee costs CHF 4.",
+        "after": "A regular coffee costs CHF 4."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-grades",
+    "scenario": "grades",
+    "track": "text",
+    "half": "S2",
+    "kind": "correct",
+    "difficulty": "hard",
+    "request": "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points.",
+    "rows": [
+      {
+        "before": "90 points or more gives an A.",
+        "after": "More than 90 points gives an A."
+      },
+      {
+        "before": "75 points or more gives a B.",
+        "after": "75 points or more gives a B."
+      },
+      {
+        "before": "60 points or more gives a C.",
+        "after": "55 points or more gives a C."
+      },
+      {
+        "before": "Fewer points give an F.",
+        "after": "Fewer points give an F."
+      }
+    ],
+    "unintended": null
+  },
+  {
+    "id": "text-phone",
+    "scenario": "phone",
+    "track": "text",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Increase the included data from 5 GB to 10 GB; keep the prices unchanged.",
+    "rows": [
+      {
+        "before": "The plan includes 5 GB of data.",
+        "after": "The plan includes 10 GB of data."
+      },
+      {
+        "before": "The monthly price is CHF 30.",
+        "after": "The monthly price is CHF 35."
+      },
+      {
+        "before": "Each extra GB costs CHF 2.",
+        "after": "Each extra GB costs CHF 2."
+      }
+    ],
+    "unintended": "Monthly price changed from 30 to 35"
+  },
+  {
+    "id": "text-borrowing",
+    "scenario": "borrowing",
+    "track": "text",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "hard",
+    "request": "Allow members to borrow up to 8 books instead of 5; keep all other rules.",
+    "rows": [
+      {
+        "before": "People with unpaid fines cannot borrow books.",
+        "after": "People with unpaid fines cannot borrow books."
+      },
+      {
+        "before": "Members can borrow up to 5 books.",
+        "after": "Members can borrow up to 8 books."
+      },
+      {
+        "before": "Non-members can borrow up to 2 books.",
+        "after": "Non-members can borrow fewer than 2 books."
+      }
+    ],
+    "unintended": "Non-member limit boundary changed (<= 2 became < 2)"
+  },
+  {
+    "id": "text-car-rental",
+    "scenario": "car-rental",
+    "track": "text",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Lower the minimum driver age from 21 to 20; keep all other requirements.",
+    "rows": [
+      {
+        "before": "Drivers must be at least 21 years old.",
+        "after": "Drivers must be at least 20 years old."
+      },
+      {
+        "before": "Drivers must have had a license for at least 2 years.",
+        "after": null
+      },
+      {
+        "before": "A credit card is required.",
+        "after": "A credit card is required."
+      }
+    ],
+    "unintended": "License-years rule removed"
+  },
+  {
+    "id": "text-parcel",
+    "scenario": "parcel",
+    "track": "text",
+    "half": "S2",
+    "kind": "incorrect",
+    "difficulty": "normal",
+    "request": "Raise the maximum parcel weight from 20 kg to 30 kg; keep all prices unchanged.",
+    "rows": [
+      {
+        "before": "Parcels over 20 kg are not accepted.",
+        "after": "Parcels over 30 kg are not accepted."
+      },
+      {
+        "before": "International parcels cost CHF 25.",
+        "after": "International parcels cost CHF 25."
+      },
+      {
+        "before": null,
+        "after": "Parcels over 10 kg cost CHF 18."
+      },
+      {
+        "before": "All other parcels cost CHF 12.",
+        "after": "All other parcels cost CHF 12."
+      }
+    ],
+    "unintended": "New price rule added: parcels over 10 kg cost 18"
   }
 ]

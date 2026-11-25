@@ -30,6 +30,7 @@ app/                    Web application used to run the experiment
   static/               Frontend (welcome, background form, practice, tasks, thank-you)
     diff.js             Renderers for unified and side-by-side diffs
   tasks/                Scenario files (JSON) — see tasks/SCHEMA.md
+    build_tasks.py      Source of all scenarios; generates code_tasks.json + text_tasks.json
 analysis/
   analyze.py            Data cleaning, descriptive stats, plots, statistical tests
 data/
@@ -45,16 +46,43 @@ report/
   figures/              Plots exported for the report
 ```
 
-## Quick start
+## How to run
+
+### 1. Start the app
+
+First time only (from the repository root):
 
 ```bash
-cd app
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python server.py          # http://localhost:5000
+python3 -m venv app/.venv
+app/.venv/bin/pip install -r app/requirements.txt
 ```
 
-Analysis:
+Every time:
+
+```bash
+app/.venv/bin/python app/server.py
+```
+
+Then open <http://localhost:5050> in the browser. Stop the server with `Ctrl+C`.
+
+- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1` and don't count for the
+  A/B balance; remove them from the data before analysis.
+- **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
+- **Data** is written to `data/raw/responses.csv` and `data/raw/participants.csv`. Download it from a running
+  server at <http://localhost:5050/api/export/responses> and <http://localhost:5050/api/export/participants>.
+
+### 2. Change the scenarios
+
+Edit the scenarios in `app/tasks/build_tasks.py` (not the JSON files), then regenerate:
+
+```bash
+python3 app/tasks/build_tasks.py app/tasks
+```
+
+The script stops with an error if a scenario doesn't change exactly 2 lines, or if a half (S1/S2) is not
+4 correct + 4 incorrect with one hard task of each kind. Restart the server or reload the page to see the changes.
+
+### 3. Analysis
 
 ```bash
 cd analysis
@@ -86,8 +114,9 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [ ] Half correct (only the requested change), half incorrect (exactly 1 unintended change)
 - [ ] Every scenario changes **exactly 2 lines**. A correct scenario has 2 requested edits; an incorrect one has
       1 requested + 1 unintended edit. This way the number of changes doesn't give the answer away
-- [ ] Keep length/complexity **similar** (4–8 lines). Difficulty must **not** increase across tasks (assignment
-      text: "Keep the scenarios reasonably similar in complexity and length")
+- [ ] Keep length/complexity **similar** (4–8 lines) (assignment text: "Keep the scenarios reasonably similar in
+      complexity and length")
+- [ ] 4 hard scenarios (`difficulty: "hard"`) are shown **last**: per half 1 hard correct + 1 hard incorrect
 - [ ] Split into halves S1/S2 (4 correct + 4 incorrect each), matched in difficulty
 - [ ] Vary the *kind* of unintended change (changed number, changed condition, removed rule, extra rule)
 - [ ] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)

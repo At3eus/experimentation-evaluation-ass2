@@ -37,7 +37,8 @@ The 16 scenarios are split into two halves, **S1** and **S2**, each with 4 corre
 | B | side-by-side | unified |
 
 - Participants alternate between list A and list B **within each track**.
-- Task order is **randomized per participant**, with the two layouts mixed (not blocked). Task position is recorded.
+- Task order: the 12 normal tasks first, then the 4 hard tasks, each group **shuffled per participant**, with the two layouts mixed (not blocked). Task position is recorded.
+- The 4 hard tasks are one hard correct + one hard incorrect per half, so every participant gets 2 hard tasks in each layout.
 
 ## Scenario rules
 
@@ -74,7 +75,7 @@ Only techniques from Lectures 3–8.
 
 ## Threats to validity (to expand in the report)
 
-- **Internal:** learning/fatigue (mitigated by random order), scenario difficulty (counterbalancing), self-reported track assignment.
+- **Internal:** learning/fatigue (random order within normal and hard groups; hard tasks always come last, so difficulty and fatigue overlap there, but equally for both layouts), scenario difficulty (counterbalancing), self-reported track assignment.
 - **Construct:** a Yes/No answer can be guessed (50% chance); time includes reading the request.
 - **External:** short toy changes vs real pull requests; mostly students; small sample.
 - **Conclusion:** N < 30, while the z-methods from the slides assume N ≥ 30; several tests are run.
