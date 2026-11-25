@@ -7,10 +7,11 @@ Plan (see docs/experiment-design.md -> "Analysis plan"):
   1. Load + clean (drop pilots, incomplete sessions)
   2. Descriptive statistics (accuracy, time) per layout / track / kind
   3. Plots -> report/figures/
-  4. Accuracy: z-test + 95% CI on per-participant differences (side-by-side - unified)
-  5. Time: same, on per-participant median time (correct answers only, outliers removed)
-  6. Same tests within each track (secondary)
+  4. 95% CI per layout and z-test unified vs side-by-side, for accuracy and for time
+     (time: correct answers only, outliers removed)
+  5. Each test overall, for the code track and for the text track: 6 tests, alpha = 0.05, no correction
 
+Unit of analysis = one task response, not a participant (professor, 25 Nov).
 Only techniques from Lectures 3-8 (z-based CI and z-test).
 """
 
@@ -59,42 +60,46 @@ def mark_time_outliers(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def descriptives(df: pd.DataFrame) -> None:
-    """TODO(analysis): tables of
-    - per participant and layout: accuracy (% correct) and median time (correct answers, outliers removed)
-    - mean, median, SD, IQR, range of those values by layout and by layout x track
+    """TODO(analysis): over all task responses, by layout and by layout x track:
+    - N responses; accuracy (% correct)
+    - time (correct answers, outliers removed): N, mean, median, SD, IQR, range
     - number of participants per track and per list
     """
 
 
 def plots(df: pd.DataFrame) -> None:
-    """TODO(analysis): save to FIGURES
-    - boxplots of accuracy and of time by layout and track (axes labelled, with units)
-    - histogram of per-participant differences (side-by-side - unified)
+    """TODO(analysis): save to FIGURES (axes labelled, with units)
+    - accuracy by layout and track
+    - boxplots and histograms of response time by layout and track
     """
     FIGURES.mkdir(parents=True, exist_ok=True)
 
 
-def z_test_paired(d: pd.Series) -> dict:
-    """z-test and 95% CI on paired differences d (one value per participant).
+def ci95(values: pd.Series) -> tuple[float, float]:
+    """95% CI of the mean: mean +- Z_CRIT * SD / sqrt(N), N = number of task responses.
 
-    TODO(analysis): SE = d.std() / sqrt(N); CI = d.mean() +- Z_CRIT * SE; z = d.mean() / SE;
-    reject H0 if |z| > Z_CRIT. Return mean, SE, CI, z, decision.
+    TODO(analysis): for accuracy, `values` is the 0/1 `correct` column.
+    """
+    raise NotImplementedError
+
+
+def z_test(unified: pd.Series, side_by_side: pd.Series) -> dict:
+    """Two-tailed z-test unified vs side-by-side on task responses, alpha = 0.05.
+
+    TODO(analysis): the exact procedure follows the next lecture. Return z, decision (|z| > Z_CRIT).
     """
     raise NotImplementedError
 
 
 def test_accuracy(df: pd.DataFrame) -> None:
-    """TODO(analysis):
-    per participant: d = accuracy_side_by_side - accuracy_unified -> z_test_paired(d)
-    All participants = main test; per track = secondary.
+    """TODO(analysis): z_test on the `correct` column, unified vs side-by-side:
+    overall, code track, text track (3 tests).
     """
 
 
 def test_time(df: pd.DataFrame) -> None:
-    """TODO(analysis):
-    correct answers only, outliers removed
-    per participant: d = median_time_side_by_side - median_time_unified -> z_test_paired(d)
-    All participants = main test; per track = secondary. Report next to accuracy (speed-accuracy trade-off).
+    """TODO(analysis): correct answers only, outliers removed; z_test on `time_ms`, unified vs side-by-side:
+    overall, code track, text track (3 tests). Report next to accuracy (speed-accuracy trade-off).
     """
 
 
