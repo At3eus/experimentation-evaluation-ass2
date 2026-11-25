@@ -43,7 +43,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     """TODO(analysis):
     - drop pilot participants (is_pilot == 1) and test runs by the team
     - drop duplicate (participant_id, task_id) rows (keep first)
-    - drop participants with fewer than N_TASKS responses (report how many)
+    - drop participants with fewer than N_TASKS responses, i.e. sessions.csv status == ended_early (report how many)
     """
     return df
 

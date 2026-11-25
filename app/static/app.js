@@ -1,7 +1,9 @@
-// Experiment flow: welcome -> background -> practice -> measured tasks -> done.
+// Experiment flow: welcome (participant number) -> background -> practice -> measured tasks -> done.
+// "Finish test" ends the test at any point during the tasks.
 
 const state = {
-  participant: null,   // { participant_id, track, list }
+  number: null,        // participant number typed on the welcome page
+  participant: null,   // { participant_id, participant_number, track, list }
   tasks: [],           // measured tasks with an assigned layout, in presentation order
   index: 0,
   shownAt: 0,
@@ -38,6 +40,7 @@ function renderTask(task, layout) {
   $("#task-request").textContent = task.request;
   $("#task-diff").innerHTML = renderDiff(task, layout);
   $("#practice-feedback").hidden = true;
+  $("#finish-confirm").hidden = true;
   $("#task-progress").textContent = state.practice
     ? "Practice task"
     : `Task ${state.index + 1} of ${state.tasks.length}`;
@@ -45,15 +48,27 @@ function renderTask(task, layout) {
   state.shownAt = performance.now();
 }
 
-// --- welcome ---
-$("#consent").addEventListener("change", e => { $("#btn-start").disabled = !e.target.checked; });
-$("#btn-start").addEventListener("click", () => show("background"));
+// --- welcome: participant number + consent ---
+function readNumber() {
+  const n = Number($("#participant-number").value);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+function updateStart() {
+  $("#btn-start").disabled = !($("#consent").checked && readNumber() !== null);
+}
+$("#participant-number").addEventListener("input", updateStart);
+$("#consent").addEventListener("change", updateStart);
+$("#btn-start").addEventListener("click", () => {
+  state.number = readNumber();
+  show("background");
+});
 
 // --- background form ---
 $("#background-form").addEventListener("submit", async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target));
   body.is_pilot = new URLSearchParams(location.search).has("pilot");
+  body.participant_number = state.number;
   state.participant = await (await fetch("/api/participants", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   })).json();
@@ -97,6 +112,7 @@ document.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       participant_id: state.participant.participant_id,
+      participant_number: state.participant.participant_number,
       track: state.participant.track,
       list: state.participant.list,
       task_id: task.id, scenario: task.scenario, kind: task.kind, half: task.half,
@@ -110,10 +126,31 @@ document.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("
   if (state.index < state.tasks.length) {
     renderTask(state.tasks[state.index], state.tasks[state.index].layout);
   } else {
-    $("#done-id").textContent = state.participant.participant_id;
-    show("done");
+    finish("completed");
   }
 }));
+
+// --- end of the test: after the last task, or via "Finish test" ---
+async function finish(status) {
+  $("#finish-confirm").hidden = true;
+  await fetch("/api/finish", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      participant_id: state.participant.participant_id,
+      participant_number: state.participant.participant_number,
+      status,                                   // "completed" | "ended_early"
+      answered: state.practice ? 0 : state.index,
+      total: state.tasks.length,
+    }),
+  });
+  $("#done-number").textContent = state.participant.participant_number;
+  $("#done-id").textContent = state.participant.participant_id;
+  show("done");
+}
+
+$("#btn-finish").addEventListener("click", () => { $("#finish-confirm").hidden = false; });
+$("#btn-finish-no").addEventListener("click", () => { $("#finish-confirm").hidden = true; });
+$("#btn-finish-yes").addEventListener("click", () => finish("ended_early"));
 
 $("#btn-begin").addEventListener("click", () => {
   show("task");

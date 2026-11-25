@@ -24,3 +24,12 @@ fieldset, label { display: block; margin: 12px 0; }
 .side-by-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .side-by-side .head { font-weight: 600; padding: 4px 8px; background: #f6f8fa; border-bottom: 1px solid var(--border); }
 .cell.empty { background: #f6f8fa; }
+
+.field { display: grid; gap: 4px; margin: 16px 0; max-width: 240px; }
+.field input { font-size: 1rem; padding: 6px 8px; }
+.small { font-size: 0.85rem; margin: 0; }
+.task-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.task-top .progress { margin: 0; }
+button.secondary { background: none; border: 1px solid var(--border); color: var(--muted); }
+.confirm { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 12px 0; background: #f6f8fa; }
+.confirm p { margin: 0 0 4px; }

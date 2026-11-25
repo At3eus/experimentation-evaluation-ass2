@@ -17,6 +17,12 @@
       <p>Changes are shown in different visual formats. Please answer as accurately and as quickly as you can.
          The study takes about 10–15 minutes and is anonymous.</p>
       <!-- TODO(app): finalize wording with Workstream C after pilots -->
+      <!-- The number is given by the experimenter. Odd -> list A, even -> list B (decided on the server). -->
+      <div class="field">
+        <label for="participant-number">Participant number</label>
+        <input type="number" id="participant-number" min="1" step="1" inputmode="numeric" placeholder="e.g. 7">
+        <p class="muted small">You get this number from the person running the study.</p>
+      </div>
       <label><input type="checkbox" id="consent"> I agree to take part and to have my anonymous answers recorded.</label>
       <button id="btn-start" disabled>Start</button>
     </section>
@@ -49,7 +55,15 @@
 
     <!-- 3. Review task (used for practice and measured tasks) -->
     <section id="screen-task" class="screen">
-      <p class="progress" id="task-progress"></p>
+      <div class="task-top">
+        <p class="progress" id="task-progress"></p>
+        <button type="button" id="btn-finish" class="secondary">Finish test</button>
+      </div>
+      <div id="finish-confirm" class="confirm" hidden>
+        <p>End the test now? Tasks you have not answered yet will not be recorded.</p>
+        <button type="button" id="btn-finish-yes">End test</button>
+        <button type="button" id="btn-finish-no" class="secondary">Continue the test</button>
+      </div>
       <div class="request"><strong>Request:</strong> <span id="task-request"></span></div>
       <div id="task-diff"></div>
       <p class="question">Does this modification implement the request without introducing any unintended changes?</p>
@@ -71,7 +85,7 @@
     <section id="screen-done" class="screen">
       <h2>Thank you!</h2>
       <p>Your answers have been recorded. You can close this page.</p>
-      <p class="muted">Participant ID: <code id="done-id"></code></p>
+      <p class="muted">Participant number: <code id="done-number"></code> · ID: <code id="done-id"></code></p>
     </section>
   </main>
   <script src="diff.js"></script>

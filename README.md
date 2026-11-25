@@ -65,11 +65,23 @@ app/.venv/bin/python app/server.py
 
 Then open <http://localhost:5050> in the browser. Stop the server with `Ctrl+C`.
 
-- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1` and don't count for the
-  A/B balance; remove them from the data before analysis.
+**What a participant goes through:** start page (enter the participant number + consent) → questionnaire about
+code knowledge (decides the code or text track) → practice task → 16 tasks. A **Finish test** button on every task
+ends the test early (after a confirmation); unanswered tasks are not recorded.
+
+- **Participant number:** we give each participant a number. **Odd → list A** (S1 unified, S2 side-by-side),
+  **even → list B** (the reverse). Count separately per track (code: 1, 2, 3, …; text: 1, 2, 3, …) so A and B
+  stay balanced within each track. Never give the same number twice in a track.
+- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1`; remove them from the
+  data before analysis.
 - **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
-- **Data** is written to `data/raw/responses.csv` and `data/raw/participants.csv`. Download it from a running
-  server at <http://localhost:5050/api/export/responses> and <http://localhost:5050/api/export/participants>.
+- **Data** is written to `data/raw/`:
+  - `participants.csv`: number, track, list, questionnaire answers
+  - `responses.csv`: one row per answered task
+  - `sessions.csv`: how each test ended (`completed` or `ended_early`) and how many tasks were answered
+
+  Download them from a running server at `http://localhost:5050/api/export/<name>`, where `<name>` is
+  `responses`, `participants` or `sessions`.
 
 ### 2. Change the scenarios
 
@@ -124,7 +136,7 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 
 ### 3. Web application — owner: Workstream A
 - [ ] Welcome page with **neutral** instructions (never hint which layout is “better”)
-- [ ] Consent checkbox + anonymous participant ID (generated, not entered)
+- [x] Start page: participant number (odd → list A, even → list B) + consent; anonymous ID generated on the server
 - [ ] Background form: programming experience, familiarity with diff tools, “Can you comfortably read simple code?” → track
 - [ ] Practice task in **both** layouts (feedback allowed here only). Currently unified only
 - [ ] Task loop: change request + diff (unified **or** side-by-side) + question *“Does this modification implement the request without introducing any unintended changes?”* → Yes / No
@@ -134,7 +146,8 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
       (`server.py` line 97), and compute `correct` on the server (`server.py` line 114). Today the browser can see the answers
 - [ ] Start the timer only once the diff is visible on screen
 - [ ] Unified + side-by-side renderers (`app/static/diff.js`) — identical colors/fonts in both
-- [ ] Balanced assignment to list A/B within each track; layouts mixed in random task order
+- [x] List A/B from the participant number; layouts mixed in random task order, hard tasks last
+- [x] **Finish test** button on every task (with confirmation); `sessions.csv` records `completed` / `ended_early`
 - [ ] Persist data on server + CSV export (`/api/export`), protected by a token
 - [ ] Handle refresh / back button (don't lose or duplicate data)
 - [ ] Test on desktop browsers (Chrome, Firefox, Safari); decide whether to block mobile

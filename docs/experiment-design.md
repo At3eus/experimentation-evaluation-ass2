@@ -37,7 +37,7 @@ The 16 scenarios are split into two halves, **S1** and **S2**, each with 4 corre
 | A | unified | side-by-side |
 | B | side-by-side | unified |
 
-- Participants alternate between list A and list B **within each track**.
+- The experimenter gives each participant a number, counted separately per track. Odd → list A, even → list B, so the lists alternate within each track.
 - Task order: the 12 normal tasks first, then the 4 hard tasks, each group **shuffled per participant**, with the two layouts mixed (not blocked). Task position is recorded.
 - The 4 hard tasks are one hard correct + one hard incorrect per half, so every participant gets 2 hard tasks in each layout.
 
@@ -53,11 +53,11 @@ The 16 scenarios are split into two halves, **S1** and **S2**, each with 4 corre
 
 ## Procedure
 
-1. Welcome + neutral instructions + consent
+1. Welcome + neutral instructions + participant number + consent
 2. Background form → track, anonymous ID
 3. Practice tasks in both layouts (with feedback)
 4. 16 measured tasks, no feedback
-5. Thank-you page
+5. Thank-you page (a **Finish test** button ends the test early at any task; such sessions are marked `ended_early`)
 
 Expected duration: ~10–15 minutes.
 
