@@ -66,22 +66,59 @@ app/.venv/bin/python app/server.py
 Then open <http://localhost:5050> in the browser. Stop the server with `Ctrl+C`.
 
 **What a participant goes through:** start page (enter the participant number + consent) → questionnaire about
-code knowledge (decides the code or text track) → practice task → 16 tasks. A **Finish test** button on every task
-ends the test early (after a confirmation); unanswered tasks are not recorded.
+code knowledge (decides the code or text track) → 2 practice tasks, one in each layout, with feedback and a
+**Continue** button → 16 tasks without feedback. A **Finish test** button on every task ends the test early (after
+a confirmation); unanswered tasks are not recorded.
 
 - **Participant number:** we give each participant a number. **Odd → list A** (S1 unified, S2 side-by-side),
   **even → list B** (the reverse). Count separately per track (code: 1, 2, 3, …; text: 1, 2, 3, …) so A and B
-  stay balanced within each track. Never give the same number twice in a track.
-- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1`; remove them from the
-  data before analysis.
+  stay balanced within each track. A number already used in the same track is refused (after the questionnaire)
+  and the participant is sent back to the start page.
+- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1`, may reuse numbers,
+  and must be removed from the data before analysis.
 - **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
-- **Data** is written to `data/raw/`:
-  - `participants.csv`: number, track, list, questionnaire answers
-  - `responses.csv`: one row per answered task
-  - `sessions.csv`: how each test ended (`completed` or `ended_early`) and how many tasks were answered
+- **Data** is written to `data/raw/` on the computer running the server:
+  - **`results.csv`: the file for the analysis.** One row per answered task, rebuilt after every answer from
+    the three files below. Columns:
+    - participant: `participant_id`, `participant_number`, `is_pilot`, `track`, `list`
+    - questionnaire: `reads_code`, `programming_years`, `diff_familiarity`, `questionnaire_ms` (time spent on the form)
+    - task: `position`, `task_id`, `scenario`, `half`, `difficulty`, `kind`, `layout`
+    - answer: `expected_answer` (from the answer key: `yes` for correct changes, `no` for incorrect ones),
+      `answer` (given), `correct` (1 if they match), `time_ms` (from the diff being visible to the click)
+    - session: `status` (`completed`, `ended_early`, or `unfinished` if the page was closed), `answered`,
+      `total`, `practice_ms`, `tasks_ms` (all measured tasks), `total_ms` (from Start to the end), `started_at`, `finished_at`
+  - `participants.csv`: number, track, list, questionnaire answers and `questionnaire_ms`
+  - `responses.csv`: one row per answered task, scored on the server (`correct`); repeated answers are ignored
+  - `sessions.csv`: how each test ended, how many tasks were answered, and the timers
+- **Answer key:** the browser never receives `kind` or `unintended`, so participants cannot look up the answers.
 
-  Download them from a running server at `http://localhost:5050/api/export/<name>`, where `<name>` is
-  `responses`, `participants` or `sessions`.
+### Two ways to run a session
+
+**(c) On our laptop (in person):** start the server, open <http://localhost:5050>, type the participant number,
+hand over the laptop.
+
+**(a) Remote participants via a link (VS Code port forwarding):** the server still runs on our laptop; VS Code
+makes it reachable from the internet.
+
+1. Start the server and keep the Mac awake while it runs:
+   ```bash
+   caffeinate -i app/.venv/bin/python app/server.py
+   ```
+2. In VS Code open the **Ports** panel (next to Terminal) → **Forward a Port** → `5050`. Sign in with GitHub
+   when asked.
+3. Right-click the port → **Port Visibility** → **Public**. Otherwise visitors have to sign in to GitHub.
+4. Copy the **Forwarded Address** (`https://…devtunnels.ms`) and open it once from your phone on mobile data to
+   check it works. Visitors first see a Microsoft page warning about a developer tunnel and click **Continue**;
+   tell participants about it in the invitation.
+5. Send each participant the link **and their participant number**.
+6. After the session: stop forwarding the port in VS Code and stop the server (`Ctrl+C`).
+
+Rules while the link is public:
+- Never set `FLASK_DEBUG=1`: the Flask debugger lets anyone with the link run code on the laptop.
+- The laptop must stay on, online and with the server running until the participant has finished.
+- Data export over the link is disabled unless you start the server with `EXPORT_TOKEN=<secret>`; then it is
+  `<address>/api/export/<results|responses|participants|sessions>?token=<secret>`. Normally you don't need it: the
+  files are in `data/raw/` on the laptop.
 
 ### 2. Change the scenarios
 
@@ -99,7 +136,7 @@ The script stops with an error if a scenario doesn't change exactly 2 lines, or 
 ```bash
 cd analysis
 pip install -r requirements.txt
-python analyze.py ../data/raw/responses.csv
+python analyze.py ../data/raw/results.csv
 ```
 
 ---
@@ -118,7 +155,7 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [x] Time handling: response time is analysed on **correct answers only**. Task times above **Q3 + 1.5·IQR**
       (per track) are removed and the count is reported
 - [x] `docs/experiment-design.md` rewritten with the decisions above and the Lectures 3–8 analysis plan
-- [ ] Decide deployment option: (a) hosted link, (b) local program, (c) our laptop
+- [x] Deployment: (c) our laptop for people we meet + (a) link via VS Code port forwarding for remote people
 
 ### 2. Experimental tasks — owner: Workstream B
 - [ ] Write 16 **code** scenarios in `app/tasks/code_tasks.json`
@@ -131,27 +168,28 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [ ] 4 hard scenarios (`difficulty: "hard"`) are shown **last**: per half 1 hard correct + 1 hard incorrect
 - [ ] Split into halves S1/S2 (4 correct + 4 incorrect each), matched in difficulty
 - [ ] Vary the *kind* of unintended change (changed number, changed condition, removed rule, extra rule)
-- [ ] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)
+- [x] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)
 - [ ] Cross-check every scenario: expected answer is unambiguous
 
 ### 3. Web application — owner: Workstream A
-- [ ] Welcome page with **neutral** instructions (never hint which layout is “better”)
+- [x] Welcome page with **neutral** instructions (never hint which layout is “better”)
 - [x] Start page: participant number (odd → list A, even → list B) + consent; anonymous ID generated on the server
-- [ ] Background form: programming experience, familiarity with diff tools, “Can you comfortably read simple code?” → track
-- [ ] Practice task in **both** layouts (feedback allowed here only). Currently unified only
-- [ ] Task loop: change request + diff (unified **or** side-by-side) + question *“Does this modification implement the request without introducing any unintended changes?”* → Yes / No
-- [ ] No correctness feedback during measured tasks
-- [ ] Record answer, correctness, response time (ms), layout, position, list
-- [ ] **Keep the answer key on the server**: strip `kind` and `unintended` before sending tasks to the browser
-      (`server.py` line 97), and compute `correct` on the server (`server.py` line 114). Today the browser can see the answers
-- [ ] Start the timer only once the diff is visible on screen
-- [ ] Unified + side-by-side renderers (`app/static/diff.js`) — identical colors/fonts in both
+- [x] Background form: programming experience, familiarity with diff tools, “Can you comfortably read simple code?” → track
+- [x] Practice task in **both** layouts (feedback allowed here only), with a Continue button
+- [x] Task loop: change request + diff (unified **or** side-by-side) + question *“Does this modification implement the request without introducing any unintended changes?”* → Yes / No
+- [x] No correctness feedback during measured tasks
+- [x] Record answer, correctness, response time (ms), layout, position, list
+- [x] **Keep the answer key on the server**: `kind` and `unintended` are not sent to the browser; `correct` is
+      computed on the server; repeated answers to the same task are ignored
+- [x] Start the timer only once the diff is visible on screen
+- [x] Unified + side-by-side renderers (`app/static/diff.js`) — identical colors/fonts in both
 - [x] List A/B from the participant number; layouts mixed in random task order, hard tasks last
 - [x] **Finish test** button on every task (with confirmation); `sessions.csv` records `completed` / `ended_early`
-- [ ] Persist data on server + CSV export (`/api/export`), protected by a token
+- [x] Persist data on server + CSV export (`/api/export`), protected by a token (`EXPORT_TOKEN`)
+- [x] Reused participant number in the same track is refused (pilot runs excepted)
 - [ ] Handle refresh / back button (don't lose or duplicate data)
 - [ ] Test on desktop browsers (Chrome, Firefox, Safari); decide whether to block mobile
-- [ ] Deploy (if option a) and test end-to-end with a fake participant
+- [ ] Test the VS Code public link end-to-end from another device (phone on mobile data)
 
 ### 4. Pilot — owner: Workstream C
 - [ ] Pilot with ≥1 person from the **code** track

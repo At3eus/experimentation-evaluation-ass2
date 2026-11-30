@@ -22,6 +22,7 @@
         <label for="participant-number">Participant number</label>
         <input type="number" id="participant-number" min="1" step="1" inputmode="numeric" placeholder="e.g. 7">
         <p class="muted small">You get this number from the person running the study.</p>
+        <p id="number-error" class="error" hidden></p>
       </div>
       <label><input type="checkbox" id="consent"> I agree to take part and to have my anonymous answers recorded.</label>
       <button id="btn-start" disabled>Start</button>
@@ -72,6 +73,7 @@
         <button data-answer="no">No</button>
       </div>
       <p id="practice-feedback" class="feedback" hidden></p>
+      <button type="button" id="btn-practice-next" hidden>Continue</button>
     </section>
 
     <!-- 4. Between practice and measured tasks -->

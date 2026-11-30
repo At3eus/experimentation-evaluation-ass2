@@ -33,3 +33,6 @@ fieldset, label { display: block; margin: 12px 0; }
 button.secondary { background: none; border: 1px solid var(--border); color: var(--muted); }
 .confirm { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 12px 0; background: #f6f8fa; }
 .confirm p { margin: 0 0 4px; }
+.error { color: var(--del-fg); margin: 4px 0 0; }
+.feedback { background: #f6f8fa; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+button:disabled { cursor: default; opacity: 0.6; }

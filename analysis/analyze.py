@@ -1,7 +1,10 @@
 """Analysis of the diff-visualization experiment.
 
 Usage:
-    python analyze.py ../data/raw/responses.csv [../data/raw/participants.csv]
+    python analyze.py ../data/raw/results.csv
+
+results.csv (written by the server) has one row per answered task, already joined with the participant's
+questionnaire answers, the expected answer and `correct`, and the session status and timers.
 
 Plan (see docs/experiment-design.md -> "Analysis plan"):
   1. Load + clean (drop pilots, incomplete sessions)
@@ -31,19 +34,15 @@ IQR_K = 1.5               # task times > Q3 + IQR_K * IQR (per track, both layou
 Z_CRIT = 1.96             # two-tailed, alpha = 0.05
 
 
-def load(responses_path: str, participants_path: str | None) -> pd.DataFrame:
-    df = pd.read_csv(responses_path)
-    if participants_path:
-        parts = pd.read_csv(participants_path)
-        df = df.merge(parts.drop(columns=["track", "list"]), on="participant_id", how="left")
-    return df
+def load(results_path: str) -> pd.DataFrame:
+    return pd.read_csv(results_path)
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     """TODO(analysis):
     - drop pilot participants (is_pilot == 1) and test runs by the team
     - drop duplicate (participant_id, task_id) rows (keep first)
-    - drop participants with fewer than N_TASKS responses, i.e. sessions.csv status == ended_early (report how many)
+    - drop sessions with status != "completed" (ended_early / unfinished; report how many)
     """
     return df
 
@@ -106,7 +105,7 @@ def test_time(df: pd.DataFrame) -> None:
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    df = load(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    df = load(sys.argv[1])
     df = clean(df)
     df = mark_time_outliers(df)
     PROCESSED.mkdir(parents=True, exist_ok=True)
