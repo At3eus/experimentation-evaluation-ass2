@@ -26,7 +26,8 @@ with the **same `scenario` id**.
 Expected answer: `kind == "correct"` → **Yes**, `kind == "incorrect"` → **No**.
 
 Rules for writing scenarios:
-- 4–8 rows, 1–2 changed rows, similar length across scenarios.
+- Exactly 2 changed rows (checked by `build_tasks.py`).
+- Similar length within a track: code 4–6 rows, text 3–4 rows.
 - 8 correct + 8 incorrect per track; each half (S1/S2) has 4 correct + 4 incorrect.
 - Text twin: one sentence per row, same rules as the code version.
 - Vary the type of unintended change (number, comparison operator, condition, removed/added rule).

@@ -158,18 +158,22 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [x] Deployment: (c) our laptop for people we meet + (a) link via VS Code port forwarding for remote people
 
 ### 2. Experimental tasks — owner: Workstream B
-- [ ] Write 16 **code** scenarios in `app/tasks/code_tasks.json`
-- [ ] Write 16 matching **text** scenarios in `app/tasks/text_tasks.json` (same `scenario` ids)
-- [ ] Half correct (only the requested change), half incorrect (exactly 1 unintended change)
-- [ ] Every scenario changes **exactly 2 lines**. A correct scenario has 2 requested edits; an incorrect one has
-      1 requested + 1 unintended edit. This way the number of changes doesn't give the answer away
-- [ ] Keep length/complexity **similar** (4–8 lines) (assignment text: "Keep the scenarios reasonably similar in
-      complexity and length")
-- [ ] 4 hard scenarios (`difficulty: "hard"`) are shown **last**: per half 1 hard correct + 1 hard incorrect
-- [ ] Split into halves S1/S2 (4 correct + 4 incorrect each), matched in difficulty
-- [ ] Vary the *kind* of unintended change (changed number, changed condition, removed rule, extra rule)
+Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generated from it, don't edit them by hand).
+- [x] 16 **code** scenarios (`app/tasks/code_tasks.json`) and 16 matching **text** scenarios
+      (`app/tasks/text_tasks.json`, same `scenario` ids)
+- [x] Half correct (only the requested change), half incorrect (exactly 1 unintended change)
+- [x] Every scenario changes **exactly 2 lines** (checked by `build_tasks.py`). A correct scenario has 2 requested
+      edits; an incorrect one has 1 requested + 1 unintended edit, so the number of changes doesn't give the answer away
+- [x] 4 hard scenarios (`difficulty: "hard"`: gym, delivery, borrowing, grades) are shown **last**:
+      per half 1 hard correct + 1 hard incorrect (checked by `build_tasks.py`)
+- [x] Split into halves S1/S2 (4 correct + 4 incorrect each, checked by `build_tasks.py`)
+- [x] Vary the *kind* of unintended change (changed number, changed condition, removed rule, extra rule)
 - [x] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)
-- [ ] Cross-check every scenario: expected answer is unambiguous
+- [x] Similar length within each track: code 4–6 lines, text 3–4 lines (assignment: "Keep the scenarios
+      reasonably similar in complexity and length"; tracks are never compared with each other)
+- [ ] Same wording style in every change request (e.g. always "keep … unchanged" or never)
+- [ ] Font for the text track (now the same monospace font as code)
+- [ ] Cross-check every scenario by hand: the expected answer is unambiguous, code and text twin say the same thing
 
 ### 3. Web application — owner: Workstream A
 - [x] Welcome page with **neutral** instructions (never hint which layout is “better”)
@@ -187,7 +191,7 @@ Tick items as they are completed (`[x]`). Put your name next to an item when you
 - [x] **Finish test** button on every task (with confirmation); `sessions.csv` records `completed` / `ended_early`
 - [x] Persist data on server + CSV export (`/api/export`), protected by a token (`EXPORT_TOKEN`)
 - [x] Reused participant number in the same track is refused (pilot runs excepted)
-- [ ] Handle refresh / back button (don't lose or duplicate data)
+- [ ] Handle refresh / back button (now a refresh loses the progress; the session shows up as `unfinished`)
 - [ ] Test on desktop browsers (Chrome, Firefox, Safari); decide whether to block mobile
 - [ ] Test the VS Code public link end-to-end from another device (phone on mobile data)
 
