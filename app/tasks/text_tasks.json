@@ -54,7 +54,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Raise the child age limit from 12 to 14, and give the senior price from age 65 instead of 70.",
+    "request": "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65.",
     "rows": [
       {
         "before": "Children under 12 pay CHF 8.",
@@ -78,7 +78,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "hard",
-    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 5 to CHF 7.",
+    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7.",
     "rows": [
       {
         "before": "Express delivery costs CHF 15.",
@@ -89,7 +89,7 @@
         "after": "Orders over CHF 50 are delivered for free."
       },
       {
-        "before": "Other orders pay CHF 5 for delivery.",
+        "before": "Other orders pay CHF 6 for delivery.",
         "after": "Other orders pay CHF 7 for delivery."
       }
     ],

@@ -6,16 +6,41 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
-.screen { display: none; }
-.screen.active { display: block; }
-button { font-size: 1rem; padding: 8px 20px; margin: 8px 8px 0 0; cursor: pointer; }
+[hidden] { display: none !important; }
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+/* Every screen is centered horizontally and sits a little above the middle vertically. */
+.screen { display: none; min-height: 100vh; min-height: 100dvh; padding: 24px 0 16vh; text-align: center; }
+.screen.active { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.screen > p { max-width: 700px; }
+
+/* Task screen, top to bottom: progress, request + diff, question + Yes/No, practice feedback.
+   Every part has a height that doesn't depend on the task, so the buttons stay in the same place. */
+#screen-task { height: 100vh; height: 100dvh; min-height: 0; padding: 16px 0; align-items: stretch; }
+.progress { flex: 0.35 1 0; min-height: 24px; margin: 0; text-align: left; }
+.task-body { flex: 0 1 300px; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.task-content { width: 100%; margin-top: auto; }   /* sits at the bottom of the area, right above the question */
+.task-actions { flex: none; }
+.task-actions .question { margin: 4px 0 8px; }
+.task-feedback { flex: 1 0 120px; padding-top: 12px; }
+.task-feedback .feedback { margin: 0 auto; max-width: 700px; }
+@media (max-width: 700px) {   /* narrow screens: lines wrap, so the diff gets all the free space */
+  .progress { flex: none; }
+  .task-body { flex: 1 1 0; }
+  .task-feedback { flex: 0 0 150px; }
+}
+.answers { display: flex; justify-content: center; gap: 16px; }
+.answers button { width: 140px; margin: 0; }
+
+button { font-size: 1rem; padding: 8px 20px; margin: 8px 4px 0; cursor: pointer; }
 fieldset, label { display: block; margin: 12px 0; }
 .muted, .progress { color: var(--muted); }
 .request { background: #f6f8fa; border: 1px solid var(--border); padding: 12px; border-radius: 6px; }
 .question { font-weight: 600; }
 
-.diff { font-family: var(--mono); font-size: 14px; border: 1px solid var(--border); border-radius: 6px; margin: 16px 0; overflow-x: auto; }
+.diff { font-family: var(--mono); font-size: 14px; border: 1px solid var(--border); border-radius: 6px; margin: 16px 0; overflow-x: auto; text-align: left; }
+/* same line width as one side-by-side column, so lines wrap at the same place in both layouts */
+.unified { max-width: 534px; margin-left: auto; margin-right: auto; }
 /* lines wrap instead of overflowing (long sentences in the text track); indentation is kept */
 .line, .cell { display: flex; padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; min-width: 0; }
 .sign, .num { flex: none; width: 2em; color: var(--muted); user-select: none; }
@@ -25,14 +50,9 @@ fieldset, label { display: block; margin: 12px 0; }
 .side-by-side .head { font-weight: 600; padding: 4px 8px; background: #f6f8fa; border-bottom: 1px solid var(--border); }
 .cell.empty { background: #f6f8fa; }
 
-.field { display: grid; gap: 4px; margin: 16px 0; max-width: 240px; }
-.field input { font-size: 1rem; padding: 6px 8px; }
+.field { display: grid; gap: 4px; margin: 16px auto; max-width: 260px; }
+.field input { font-size: 1rem; padding: 6px 8px; text-align: center; }
 .small { font-size: 0.85rem; margin: 0; }
-.task-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.task-top .progress { margin: 0; }
-button.secondary { background: none; border: 1px solid var(--border); color: var(--muted); }
-.confirm { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 12px 0; background: #f6f8fa; }
-.confirm p { margin: 0 0 4px; }
 .error { color: var(--del-fg); margin: 4px 0 0; }
 .feedback { background: #f6f8fa; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
 button:disabled { cursor: default; opacity: 0.6; }

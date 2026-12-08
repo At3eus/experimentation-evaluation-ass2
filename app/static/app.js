@@ -1,5 +1,4 @@
 // Experiment flow: welcome (participant number) -> background -> 2 practice tasks -> 16 measured tasks -> done.
-// "Finish test" ends the test at any point during the tasks.
 // The answer key stays on the server: measured tasks arrive without `kind`, and the server scores each answer.
 
 const state = {
@@ -68,10 +67,10 @@ function renderTask(task) {
   $("#task-diff").innerHTML = renderDiff(task, task.layout);
   $("#practice-feedback").hidden = true;
   $("#btn-practice-next").hidden = true;
-  $("#finish-confirm").hidden = true;
   $("#task-progress").textContent = state.practice
     ? `Practice task ${state.index + 1} of ${state.practiceTasks.length}`
     : `Task ${state.index + 1} of ${state.tasks.length}`;
+  $("#task-body").scrollTop = 0;
   setAnswerButtons(true);
   // Start timing once the diff has been painted: the second animation frame runs after the paint.
   state.shownAt = null;
@@ -81,7 +80,7 @@ function renderTask(task) {
 // --- welcome: participant number + consent ---
 function readNumber() {
   const n = Number($("#participant-number").value);
-  return Number.isInteger(n) && n >= 1 ? n : null;
+  return $("#participant-number").value !== "" && Number.isInteger(n) && n >= 0 ? n : null;   // 0 = test run
 }
 function updateStart() {
   $("#btn-start").disabled = !($("#consent").checked && readNumber() !== null);
@@ -183,7 +182,7 @@ document.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("
   if (state.index < state.tasks.length) {
     renderTask(state.tasks[state.index]);
   } else {
-    finish("completed");
+    finish();
   }
 }));
 
@@ -210,19 +209,17 @@ $("#btn-begin").addEventListener("click", () => {
   renderTask(state.tasks[0]);
 });
 
-// --- end of the test: after the last task, or via "Finish test" ---
-async function finish(status) {
-  $("#finish-confirm").hidden = true;
+// --- end of the test: after the last task ---
+async function finish() {
   try {
     await post("/api/finish", {
       participant_id: state.participant.participant_id,
       participant_number: state.participant.participant_number,
-      status,                                   // "completed" | "ended_early"
-      answered: state.practice ? 0 : state.index,
+      status: "completed",
+      answered: state.index,
       total: state.tasks.length,
       // timers in ms: practice (both practice tasks incl. feedback), measured tasks, whole test from "Start"
-      practice_ms: state.t.practice === null ? ""
-        : Math.round((state.t.practiceEnd ?? performance.now()) - state.t.practice),
+      practice_ms: Math.round(state.t.practiceEnd - state.t.practice),
       tasks_ms: ms(state.t.tasks),
       total_ms: ms(state.t.start),
     });
@@ -233,7 +230,3 @@ async function finish(status) {
   $("#done-id").textContent = state.participant.participant_id;
   show("done");
 }
-
-$("#btn-finish").addEventListener("click", () => { $("#finish-confirm").hidden = false; });
-$("#btn-finish-no").addEventListener("click", () => { $("#finish-confirm").hidden = true; });
-$("#btn-finish-yes").addEventListener("click", () => finish("ended_early"));

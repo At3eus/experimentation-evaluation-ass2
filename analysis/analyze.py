@@ -40,10 +40,10 @@ def load(results_path: str) -> pd.DataFrame:
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     """TODO(analysis):
-    - drop pilot participants (is_pilot == 1) and test runs by the team
     - drop duplicate (participant_id, task_id) rows (keep first)
-    - drop sessions with status != "completed" (ended_early / unfinished; report how many)
+    - drop sessions with status != "completed" (unfinished; report how many)
     """
+    df = df[df["is_pilot"] != 1]   # pilots, ?pilot=1 runs and participant number 0 (test runs)
     return df
 
 

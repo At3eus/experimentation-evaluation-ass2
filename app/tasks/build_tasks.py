@@ -38,7 +38,7 @@ S.append(("parking", "S1", "correct",
    ("On weekdays, parking costs CHF 2 per hour.", "On weekdays, parking costs CHF 3 per hour.")]))
 
 S.append(("cinema", "S1", "correct",
-  "Raise the child age limit from 12 to 14, and give the senior price from age 65 instead of 70.",
+  "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65.",
   None,
   [same("def ticket(age):"),
    ("    if age < 12: return 8", "    if age < 14: return 8"),
@@ -49,15 +49,15 @@ S.append(("cinema", "S1", "correct",
    same("Everyone else pays CHF 15.")]))
 
 S.append(("delivery", "S1", "correct",
-  "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 5 to CHF 7.",
+  "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7.",
   None,
   [same("def delivery_fee(total, express):"),
    same("    if express: return 15"),
    ("    if total >= 50: return 0", "    if total > 50: return 0"),
-   ("    return 5", "    return 7")],
+   ("    return 6", "    return 7")],
   [same("Express delivery costs CHF 15."),
    ("Orders of CHF 50 or more are delivered for free.", "Orders over CHF 50 are delivered for free."),
-   ("Other orders pay CHF 5 for delivery.", "Other orders pay CHF 7 for delivery.")]))
+   ("Other orders pay CHF 6 for delivery.", "Other orders pay CHF 7 for delivery.")]))
 
 S.append(("gym", "S1", "incorrect",
   "On weekdays, let members enter from 6:00 instead of 7:00; keep everything else unchanged.",

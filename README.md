@@ -67,14 +67,15 @@ Then open <http://localhost:5050> in the browser. Stop the server with `Ctrl+C`.
 
 **What a participant goes through:** start page (enter the participant number + consent) → questionnaire about
 code knowledge (decides the code or text track) → 2 practice tasks, one in each layout, with feedback and a
-**Continue** button → 16 tasks without feedback. A **Finish test** button on every task ends the test early (after
-a confirmation); unanswered tasks are not recorded.
+**Continue** button → 16 tasks without feedback → thank-you page. To stop early, the participant closes the page: the
+answers given so far are kept and the session is marked `unfinished`.
 
 - **Participant number:** we give each participant a number. **Odd → list A** (S1 unified, S2 side-by-side),
   **even → list B** (the reverse). Count separately per track (code: 1, 2, 3, …; text: 1, 2, 3, …) so A and B
   stay balanced within each track. A number already used in the same track is refused (after the questionnaire)
   and the participant is sent back to the start page.
-- **Test runs:** open <http://localhost:5050/?pilot=1>. Such runs are marked `is_pilot = 1`, may reuse numbers,
+- **Test runs:** enter participant number **0** (always list B), or open <http://localhost:5050/?pilot=1> to
+  test with any number (e.g. an odd one for list A). Such runs are marked `is_pilot = 1`, may reuse numbers,
   and must be removed from the data before analysis.
 - **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
 - **Data** is written to `data/raw/` on the computer running the server:
@@ -85,7 +86,7 @@ a confirmation); unanswered tasks are not recorded.
     - task: `position`, `task_id`, `scenario`, `half`, `difficulty`, `kind`, `layout`
     - answer: `expected_answer` (from the answer key: `yes` for correct changes, `no` for incorrect ones),
       `answer` (given), `correct` (1 if they match), `time_ms` (from the diff being visible to the click)
-    - session: `status` (`completed`, `ended_early`, or `unfinished` if the page was closed), `answered`,
+    - session: `status` (`completed`, or `unfinished` if the page was closed before the last task), `answered`,
       `total`, `practice_ms`, `tasks_ms` (all measured tasks), `total_ms` (from Start to the end), `started_at`, `finished_at`
   - `participants.csv`: number, track, list, questionnaire answers and `questionnaire_ms`
   - `responses.csv`: one row per answered task, scored on the server (`correct`); repeated answers are ignored
@@ -188,7 +189,7 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 - [x] Start the timer only once the diff is visible on screen
 - [x] Unified + side-by-side renderers (`app/static/diff.js`) — identical colors/fonts in both
 - [x] List A/B from the participant number; layouts mixed in random task order, hard tasks last
-- [x] **Finish test** button on every task (with confirmation); `sessions.csv` records `completed` / `ended_early`
+- [x] Yes/No buttons stay in the same place for every task and layout; no early-finish button (closing the page = `unfinished`)
 - [x] Persist data on server + CSV export (`/api/export`), protected by a token (`EXPORT_TOKEN`)
 - [x] Reused participant number in the same track is refused (pilot runs excepted)
 - [ ] Handle refresh / back button (now a refresh loses the progress; the session shows up as `unfinished`)

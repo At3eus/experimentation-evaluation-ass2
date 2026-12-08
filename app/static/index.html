@@ -20,7 +20,7 @@
       <!-- The number is given by the experimenter. Odd -> list A, even -> list B (decided on the server). -->
       <div class="field">
         <label for="participant-number">Participant number</label>
-        <input type="number" id="participant-number" min="1" step="1" inputmode="numeric" placeholder="e.g. 7">
+        <input type="number" id="participant-number" min="0" step="1" inputmode="numeric" placeholder="e.g. 7">
         <p class="muted small">You get this number from the person running the study.</p>
         <p id="number-error" class="error" hidden></p>
       </div>
@@ -56,24 +56,26 @@
 
     <!-- 3. Review task (used for practice and measured tasks) -->
     <section id="screen-task" class="screen">
-      <div class="task-top">
-        <p class="progress" id="task-progress"></p>
-        <button type="button" id="btn-finish" class="secondary">Finish test</button>
+      <p class="progress" id="task-progress"></p>
+      <!-- Area of fixed height: the diff ends right above the question, and Yes/No never move between tasks. -->
+      <div class="task-body" id="task-body">
+        <div class="task-content">
+          <div class="request"><strong>Request:</strong> <span id="task-request"></span></div>
+          <div id="task-diff"></div>
+        </div>
       </div>
-      <div id="finish-confirm" class="confirm" hidden>
-        <p>End the test now? Tasks you have not answered yet will not be recorded.</p>
-        <button type="button" id="btn-finish-yes">End test</button>
-        <button type="button" id="btn-finish-no" class="secondary">Continue the test</button>
+      <div class="task-actions">
+        <p class="question">Does this modification implement the request without introducing any unintended changes?</p>
+        <div class="answers">
+          <button data-answer="yes">Yes</button>
+          <button data-answer="no">No</button>
+        </div>
       </div>
-      <div class="request"><strong>Request:</strong> <span id="task-request"></span></div>
-      <div id="task-diff"></div>
-      <p class="question">Does this modification implement the request without introducing any unintended changes?</p>
-      <div class="answers">
-        <button data-answer="yes">Yes</button>
-        <button data-answer="no">No</button>
+      <!-- Practice feedback and error messages. The space is always reserved, so nothing moves when they appear. -->
+      <div class="task-feedback">
+        <p id="practice-feedback" class="feedback" hidden></p>
+        <button type="button" id="btn-practice-next" hidden>Continue</button>
       </div>
-      <p id="practice-feedback" class="feedback" hidden></p>
-      <button type="button" id="btn-practice-next" hidden>Continue</button>
     </section>
 
     <!-- 4. Between practice and measured tasks -->

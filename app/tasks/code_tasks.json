@@ -62,7 +62,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Raise the child age limit from 12 to 14, and give the senior price from age 65 instead of 70.",
+    "request": "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65.",
     "rows": [
       {
         "before": "def ticket(age):",
@@ -90,7 +90,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "hard",
-    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 5 to CHF 7.",
+    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7.",
     "rows": [
       {
         "before": "def delivery_fee(total, express):",
@@ -105,7 +105,7 @@
         "after": "    if total > 50: return 0"
       },
       {
-        "before": "    return 5",
+        "before": "    return 6",
         "after": "    return 7"
       }
     ],

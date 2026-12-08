@@ -58,7 +58,7 @@ The 16 scenarios are split into two halves, **S1** and **S2**, each with 4 corre
 2. Background form → track, anonymous ID
 3. Practice tasks in both layouts (with feedback)
 4. 16 measured tasks, no feedback
-5. Thank-you page (a **Finish test** button ends the test early at any task; such sessions are marked `ended_early`)
+5. Thank-you page. Participants who stop early close the page; such sessions are marked `unfinished`
 
 Expected duration: ~10–15 minutes.
 
