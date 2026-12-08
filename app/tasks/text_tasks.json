@@ -6,7 +6,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else.",
+    "request": "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else; keep everything else unchanged.",
     "rows": [
       {
         "before": "If the book is returned on time, there is no fee.",
@@ -30,7 +30,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays.",
+    "request": "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays; keep everything else unchanged.",
     "rows": [
       {
         "before": "Parking up to 30 minutes is free.",
@@ -54,7 +54,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65.",
+    "request": "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65; keep everything else unchanged.",
     "rows": [
       {
         "before": "Children under 12 pay CHF 8.",
@@ -78,7 +78,7 @@
     "half": "S1",
     "kind": "correct",
     "difficulty": "hard",
-    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7.",
+    "request": "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7; keep everything else unchanged.",
     "rows": [
       {
         "before": "Express delivery costs CHF 15.",
@@ -130,7 +130,7 @@
     "half": "S1",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Raise the maximum group size from 4 to 6; keep all other rules.",
+    "request": "Raise the maximum group size from 4 to 6; keep everything else unchanged.",
     "rows": [
       {
         "before": "Participants must be at least 16 years old.",
@@ -154,7 +154,7 @@
     "half": "S1",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Lower the child price from CHF 6 to CHF 4; keep all other prices unchanged.",
+    "request": "Lower the child price from CHF 6 to CHF 4; keep everything else unchanged.",
     "rows": [
       {
         "before": "Children under 16 pay CHF 6.",
@@ -178,7 +178,7 @@
     "half": "S1",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Move the check-in start from 15:00 to 14:00; keep all other rules.",
+    "request": "Move the check-in start from 15:00 to 14:00; keep everything else unchanged.",
     "rows": [
       {
         "before": "Guests need a booking to check in.",
@@ -202,7 +202,7 @@
     "half": "S2",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour.",
+    "request": "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour; keep everything else unchanged.",
     "rows": [
       {
         "before": "Every rental requires a deposit of CHF 50.",
@@ -226,7 +226,7 @@
     "half": "S2",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep the closing times.",
+    "request": "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep everything else unchanged.",
     "rows": [
       {
         "before": "The museum is closed on Mondays.",
@@ -250,7 +250,7 @@
     "half": "S2",
     "kind": "correct",
     "difficulty": "normal",
-    "request": "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6.",
+    "request": "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6; keep everything else unchanged.",
     "rows": [
       {
         "before": "With 10 or more stamps, the coffee is free.",
@@ -274,7 +274,7 @@
     "half": "S2",
     "kind": "correct",
     "difficulty": "hard",
-    "request": "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points.",
+    "request": "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points; keep everything else unchanged.",
     "rows": [
       {
         "before": "90 points or more gives an A.",
@@ -302,7 +302,7 @@
     "half": "S2",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Increase the included data from 5 GB to 10 GB; keep the prices unchanged.",
+    "request": "Increase the included data from 5 GB to 10 GB; keep everything else unchanged.",
     "rows": [
       {
         "before": "The plan includes 5 GB of data.",
@@ -326,7 +326,7 @@
     "half": "S2",
     "kind": "incorrect",
     "difficulty": "hard",
-    "request": "Allow members to borrow up to 8 books instead of 5; keep all other rules.",
+    "request": "Allow members to borrow up to 8 books instead of 5; keep everything else unchanged.",
     "rows": [
       {
         "before": "People with unpaid fines cannot borrow books.",
@@ -350,7 +350,7 @@
     "half": "S2",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Lower the minimum driver age from 21 to 20; keep all other requirements.",
+    "request": "Lower the minimum driver age from 21 to 20; keep everything else unchanged.",
     "rows": [
       {
         "before": "Drivers must be at least 21 years old.",
@@ -374,7 +374,7 @@
     "half": "S2",
     "kind": "incorrect",
     "difficulty": "normal",
-    "request": "Raise the maximum parcel weight from 20 kg to 30 kg; keep all prices unchanged.",
+    "request": "Raise the maximum parcel weight from 20 kg to 30 kg; keep everything else unchanged.",
     "rows": [
       {
         "before": "Parcels over 20 kg are not accepted.",

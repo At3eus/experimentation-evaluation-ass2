@@ -16,7 +16,7 @@ def same(s):
 S = []  # (scenario, half, kind, request, unintended, code_rows, text_rows)
 
 S.append(("library-fee", "S1", "correct",
-  "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else.",
+  "Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else; keep everything else unchanged.",
   None,
   [same("def late_fee(days, member):"),
    same("    if days <= 0: return 0"),
@@ -27,7 +27,7 @@ S.append(("library-fee", "S1", "correct",
    ("Everyone else pays CHF 0.50 per late day.", "Everyone else pays CHF 1.00 per late day.")]))
 
 S.append(("parking", "S1", "correct",
-  "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays.",
+  "Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays; keep everything else unchanged.",
   None,
   [same("def parking_price(hours, weekend):"),
    same("    if hours <= 0.5: return 0"),
@@ -38,7 +38,7 @@ S.append(("parking", "S1", "correct",
    ("On weekdays, parking costs CHF 2 per hour.", "On weekdays, parking costs CHF 3 per hour.")]))
 
 S.append(("cinema", "S1", "correct",
-  "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65.",
+  "Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65; keep everything else unchanged.",
   None,
   [same("def ticket(age):"),
    ("    if age < 12: return 8", "    if age < 14: return 8"),
@@ -49,7 +49,7 @@ S.append(("cinema", "S1", "correct",
    same("Everyone else pays CHF 15.")]))
 
 S.append(("delivery", "S1", "correct",
-  "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7.",
+  "Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7; keep everything else unchanged.",
   None,
   [same("def delivery_fee(total, express):"),
    same("    if express: return 15"),
@@ -74,7 +74,7 @@ S.append(("gym", "S1", "incorrect",
    same("The gym closes at 22:00.")]))
 
 S.append(("event", "S1", "incorrect",
-  "Raise the maximum group size from 4 to 6; keep all other rules.",
+  "Raise the maximum group size from 4 to 6; keep everything else unchanged.",
   "Payment rule removed",
   [same("def can_register(age, group_size, paid):"),
    same("    if age < 16: return False"),
@@ -86,7 +86,7 @@ S.append(("event", "S1", "incorrect",
    ("Registration requires payment.", None)]))
 
 S.append(("pool", "S1", "incorrect",
-  "Lower the child price from CHF 6 to CHF 4; keep all other prices unchanged.",
+  "Lower the child price from CHF 6 to CHF 4; keep everything else unchanged.",
   "Evening adult price changed from 7 to 8",
   [same("def pool_price(age, evening):"),
    ("    if age < 16: return 6", "    if age < 16: return 4"),
@@ -97,7 +97,7 @@ S.append(("pool", "S1", "incorrect",
    same("At other times, adults pay CHF 9.")]))
 
 S.append(("hotel", "S1", "incorrect",
-  "Move the check-in start from 15:00 to 14:00; keep all other rules.",
+  "Move the check-in start from 15:00 to 14:00; keep everything else unchanged.",
   "New rule added: no check-in from 23:00",
   [same("def can_check_in(hour, has_booking):"),
    same("    if not has_booking: return False"),
@@ -109,7 +109,7 @@ S.append(("hotel", "S1", "incorrect",
    (None, "Check-in is not possible from 23:00.")]))
 
 S.append(("bike", "S2", "correct",
-  "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour.",
+  "Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour; keep everything else unchanged.",
   None,
   [same("def bike_cost(hours, electric):"),
    ("    deposit = 50", "    deposit = 80"),
@@ -120,7 +120,7 @@ S.append(("bike", "S2", "correct",
    same("Regular bikes cost CHF 8 per hour.")]))
 
 S.append(("museum", "S2", "correct",
-  "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep the closing times.",
+  "Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days; keep everything else unchanged.",
   None,
   [same("def is_open(day, hour):"),
    same('    if day == "Monday": return False'),
@@ -131,7 +131,7 @@ S.append(("museum", "S2", "correct",
    ("On other days, it is open from 9:00 to 18:00.", "On other days, it is open from 8:00 to 18:00.")]))
 
 S.append(("coffee", "S2", "correct",
-  "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6.",
+  "Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6; keep everything else unchanged.",
   None,
   [same("def coffee_price(stamps, size):"),
    ("    if stamps >= 10: return 0", "    if stamps >= 8: return 0"),
@@ -142,7 +142,7 @@ S.append(("coffee", "S2", "correct",
    same("A regular coffee costs CHF 4.")]))
 
 S.append(("grades", "S2", "correct",
-  "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points.",
+  "An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points; keep everything else unchanged.",
   None,
   [same("def grade(points):"),
    ('    if points >= 90: return "A"', '    if points > 90: return "A"'),
@@ -155,7 +155,7 @@ S.append(("grades", "S2", "correct",
    same("Fewer points give an F.")]))
 
 S.append(("phone", "S2", "incorrect",
-  "Increase the included data from 5 GB to 10 GB; keep the prices unchanged.",
+  "Increase the included data from 5 GB to 10 GB; keep everything else unchanged.",
   "Monthly price changed from 30 to 35",
   [same("def monthly_cost(gb_used):"),
    ("    included = 5", "    included = 10"),
@@ -167,7 +167,7 @@ S.append(("phone", "S2", "incorrect",
    same("Each extra GB costs CHF 2.")]))
 
 S.append(("borrowing", "S2", "incorrect",
-  "Allow members to borrow up to 8 books instead of 5; keep all other rules.",
+  "Allow members to borrow up to 8 books instead of 5; keep everything else unchanged.",
   "Non-member limit boundary changed (<= 2 became < 2)",
   [same("def can_borrow(count, member, has_fines):"),
    same("    if has_fines: return False"),
@@ -178,7 +178,7 @@ S.append(("borrowing", "S2", "incorrect",
    ("Non-members can borrow up to 2 books.", "Non-members can borrow fewer than 2 books.")]))
 
 S.append(("car-rental", "S2", "incorrect",
-  "Lower the minimum driver age from 21 to 20; keep all other requirements.",
+  "Lower the minimum driver age from 21 to 20; keep everything else unchanged.",
   "License-years rule removed",
   [same("def can_rent(age, license_years, has_card):"),
    ("    if age < 21: return False", "    if age < 20: return False"),
@@ -190,7 +190,7 @@ S.append(("car-rental", "S2", "incorrect",
    same("A credit card is required.")]))
 
 S.append(("parcel", "S2", "incorrect",
-  "Raise the maximum parcel weight from 20 kg to 30 kg; keep all prices unchanged.",
+  "Raise the maximum parcel weight from 20 kg to 30 kg; keep everything else unchanged.",
   "New price rule added: parcels over 10 kg cost 18",
   [same("def shipping(weight, international):"),
    ('    if weight > 20: return "not accepted"', '    if weight > 30: return "not accepted"'),

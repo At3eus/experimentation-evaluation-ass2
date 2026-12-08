@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Shown during test runs (participant number test1 / test2) -->
+  <div id="test-banner" class="test-banner" hidden>TEST RUN: answers are not saved</div>
   <main>
     <!-- 1. Welcome: neutral instructions, never say which layout is expected to be better -->
     <section id="screen-welcome" class="screen active">
@@ -20,7 +22,7 @@
       <!-- The number is given by the experimenter. Odd -> list A, even -> list B (decided on the server). -->
       <div class="field">
         <label for="participant-number">Participant number</label>
-        <input type="number" id="participant-number" min="0" step="1" inputmode="numeric" placeholder="e.g. 7">
+        <input type="text" id="participant-number" autocomplete="off" placeholder="e.g. 7">
         <p class="muted small">You get this number from the person running the study.</p>
         <p id="number-error" class="error" hidden></p>
       </div>
@@ -88,7 +90,7 @@
     <!-- 5. Thank you -->
     <section id="screen-done" class="screen">
       <h2>Thank you!</h2>
-      <p>Your answers have been recorded. You can close this page.</p>
+      <p id="done-saved">Your answers have been recorded. You can close this page.</p>
       <p class="muted">Participant number: <code id="done-number"></code> · ID: <code id="done-id"></code></p>
     </section>
   </main>

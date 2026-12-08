@@ -11,7 +11,7 @@ with the **same `scenario` id**.
   "half": "S1",               // "S1" | "S2"  -> counterbalancing half (see docs/experiment-design.md)
   "kind": "incorrect",        // "correct" (only requested change) | "incorrect" (>=1 unintended change)
   "difficulty": "normal",     // "normal" | "hard" -> hard tasks are shown last
-  "request": "Raise the child age limit from 12 to 14; keep all other fares unchanged.",
+  "request": "Raise the child age limit from 12 to 14; keep everything else unchanged.",
   "rows": [                   // aligned rows; both renderers are built from these
     { "before": "def fare(age, student):", "after": "def fare(age, student):" },  // unchanged
     { "before": "    if age < 12: return 5", "after": "    if age < 14: return 5" }, // modified

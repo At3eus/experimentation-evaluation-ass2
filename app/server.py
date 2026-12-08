@@ -2,8 +2,8 @@
 
 Responsibilities:
   - serve the static frontend (app/static)
-  - create anonymous participants; the participant number decides the list (odd -> A, even -> B);
-    number 0 = test run: saved with is_pilot = 1 and never counted in the analysis
+  - create anonymous participants; the participant number decides the list (odd -> A, even -> B).
+    Test runs (number test1 / test2) never reach the server; pilot runs (?pilot=1) are saved with is_pilot = 1
   - serve the tasks for a participant's track WITHOUT the answer key
   - score every response on the server and store it (append to CSV); ignore duplicates
   - record how each session ended and export the data (token-protected)
@@ -133,17 +133,16 @@ def create_participant():
     """Body: participant number + background form answers. Returns participant id, number, track, list.
 
     A number already used by a real (non-pilot) participant in the same track is refused with 409.
-    Number 0 is a test run (like ?pilot=1): it may be reused and is marked is_pilot = 1.
     """
     body = request.get_json(force=True)
     try:
         number = int(body.get("participant_number"))
     except (TypeError, ValueError):
-        number = -1
-    if number < 0:
-        return jsonify({"error": "participant_number must be a whole number >= 0"}), 400
+        number = 0
+    if number < 1:
+        return jsonify({"error": "participant_number must be a whole number >= 1"}), 400
     track = "code" if body.get("reads_code") == "yes" else "text"
-    is_pilot = bool(body.get("is_pilot")) or number == 0   # 0 = test run, not counted
+    is_pilot = bool(body.get("is_pilot"))
 
     with lock:
         if not is_pilot and any(

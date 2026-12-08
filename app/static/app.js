@@ -3,6 +3,7 @@
 
 const state = {
   number: null,        // participant number typed on the welcome page
+  testList: null,      // "A" or "B" for a test run (test1 / test2): nothing is sent to the server
   participant: null,   // { participant_id, participant_number, track, list }
   practiceTasks: [],   // practice tasks with an assigned layout (one per layout)
   tasks: [],           // measured tasks with an assigned layout, in presentation order
@@ -78,9 +79,13 @@ function renderTask(task) {
 }
 
 // --- welcome: participant number + consent ---
+// A number >= 1 starts a real session. "test1" / "test2" start a test run that saves nothing:
+// test1 behaves like an odd number (list A), test2 like an even number (list B).
 function readNumber() {
-  const n = Number($("#participant-number").value);
-  return $("#participant-number").value !== "" && Number.isInteger(n) && n >= 0 ? n : null;   // 0 = test run
+  const v = $("#participant-number").value.trim();
+  const test = /^test([12])$/i.exec(v);
+  if (test) return { test: test[1] === "1" ? "A" : "B", label: `test${test[1]}` };
+  return /^[1-9][0-9]*$/.test(v) ? { number: Number(v) } : null;
 }
 function updateStart() {
   $("#btn-start").disabled = !($("#consent").checked && readNumber() !== null);
@@ -88,7 +93,11 @@ function updateStart() {
 $("#participant-number").addEventListener("input", () => { $("#number-error").hidden = true; updateStart(); });
 $("#consent").addEventListener("change", updateStart);
 $("#btn-start").addEventListener("click", () => {
-  state.number = readNumber();
+  const entry = readNumber();
+  state.number = entry.number ?? entry.label;
+  state.testList = entry.test ?? null;
+  $("#test-banner").hidden = state.testList === null;
+  document.body.classList.toggle("testing", state.testList !== null);   // makes room for the banner
   if (state.t.start === null) state.t.start = performance.now();   // overall timer starts here
   state.t.questionnaire = performance.now();
   show("background");
@@ -108,6 +117,15 @@ $("#background-form").addEventListener("submit", async e => {
   body.participant_number = state.number;
   body.questionnaire_ms = ms(state.t.questionnaire);
 
+  if (state.testList) {
+    // Test run: same track rule and list as a real session, but no participant is created.
+    state.participant = {
+      participant_id: "not saved", participant_number: state.number,
+      track: body.reads_code === "yes" ? "code" : "text", list: state.testList,
+    };
+    return startPractice();
+  }
+
   const res = await post("/api/participants", body);
   if (res.status === 409) {
     backToWelcome(`Participant number ${state.number} has already been used. Please ask the person running the study for your number.`);
@@ -118,7 +136,10 @@ $("#background-form").addEventListener("submit", async e => {
     return;
   }
   state.participant = await res.json();
+  startPractice();
+});
 
+async function startPractice() {
   const { track, list } = state.participant;
   const tasks = await (await fetch(`/api/tasks/${track}`)).json();
   // Normal tasks first in random order, then the hard ones (difficulty: "hard") in random order.
@@ -138,7 +159,7 @@ $("#background-form").addEventListener("submit", async e => {
   state.t.practice = performance.now();
   show("task");
   renderTask(state.practiceTasks[0]);
-});
+}
 
 // --- answers ---
 document.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("click", async () => {
@@ -161,7 +182,7 @@ document.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("
   state.busy = true;
   setAnswerButtons(false);
   const task = state.tasks[state.index];
-  try {
+  if (!state.testList) try {
     await post("/api/responses", {
       participant_id: state.participant.participant_id,
       task_id: task.id,
@@ -211,7 +232,7 @@ $("#btn-begin").addEventListener("click", () => {
 
 // --- end of the test: after the last task ---
 async function finish() {
-  try {
+  if (!state.testList) try {
     await post("/api/finish", {
       participant_id: state.participant.participant_id,
       participant_number: state.participant.participant_number,
@@ -228,5 +249,8 @@ async function finish() {
   }
   $("#done-number").textContent = state.participant.participant_number;
   $("#done-id").textContent = state.participant.participant_id;
+  $("#done-saved").textContent = state.testList
+    ? "This was a test run: no answers were saved."
+    : "Your answers have been recorded. You can close this page.";
   show("done");
 }

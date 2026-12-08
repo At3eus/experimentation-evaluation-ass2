@@ -43,7 +43,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     - drop duplicate (participant_id, task_id) rows (keep first)
     - drop sessions with status != "completed" (unfinished; report how many)
     """
-    df = df[df["is_pilot"] != 1]   # pilots, ?pilot=1 runs and participant number 0 (test runs)
+    df = df[df["is_pilot"] != 1]   # pilot runs (?pilot=1); test1/test2 runs are never saved
     return df
 
 

@@ -3,7 +3,7 @@
     {
       "id": "code-practice-shop",
       "kind": "correct",
-      "request": "Change the opening hour from 9 to 8 and the closing hour from 18 to 19.",
+      "request": "Change the opening hour from 9 to 8 and the closing hour from 18 to 19; keep everything else unchanged.",
       "feedback": "Both changed lines are exactly the ones in the request, so the answer is Yes.",
       "rows": [
         { "before": "def is_open(hour):", "after": "def is_open(hour):" },
@@ -15,7 +15,7 @@
     {
       "id": "code-practice-pizza",
       "kind": "incorrect",
-      "request": "Raise the price of a small pizza from CHF 12 to CHF 14; keep the large pizza price unchanged.",
+      "request": "Raise the price of a small pizza from CHF 12 to CHF 14; keep everything else unchanged.",
       "feedback": "The large pizza price also changed (18 to 20), which was not requested, so the answer is No.",
       "rows": [
         { "before": "def pizza_price(size):", "after": "def pizza_price(size):" },
@@ -28,7 +28,7 @@
     {
       "id": "text-practice-shop",
       "kind": "correct",
-      "request": "Change the opening time from 9:00 to 8:00 and the closing time from 18:00 to 19:00.",
+      "request": "Change the opening time from 9:00 to 8:00 and the closing time from 18:00 to 19:00; keep everything else unchanged.",
       "feedback": "Both changed rules are exactly the ones in the request, so the answer is Yes.",
       "rows": [
         { "before": "The shop opens at 9:00.", "after": "The shop opens at 8:00." },
@@ -39,7 +39,7 @@
     {
       "id": "text-practice-pizza",
       "kind": "incorrect",
-      "request": "Raise the price of a small pizza from CHF 12 to CHF 14; keep the large pizza price unchanged.",
+      "request": "Raise the price of a small pizza from CHF 12 to CHF 14; keep everything else unchanged.",
       "feedback": "The large pizza price also changed (CHF 18 to CHF 20), which was not requested, so the answer is No.",
       "rows": [
         { "before": "A small pizza costs CHF 12.", "after": "A small pizza costs CHF 14." },

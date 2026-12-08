@@ -74,9 +74,10 @@ answers given so far are kept and the session is marked `unfinished`.
   **even → list B** (the reverse). Count separately per track (code: 1, 2, 3, …; text: 1, 2, 3, …) so A and B
   stay balanced within each track. A number already used in the same track is refused (after the questionnaire)
   and the participant is sent back to the start page.
-- **Test runs:** enter participant number **0** (always list B), or open <http://localhost:5050/?pilot=1> to
-  test with any number (e.g. an odd one for list A). Such runs are marked `is_pilot = 1`, may reuse numbers,
-  and must be removed from the data before analysis.
+- **Test runs:** type **`test1`** (behaves like an odd number, list A) or **`test2`** (like an even number,
+  list B) as the participant number. A yellow "TEST RUN" strip is shown and **nothing is saved**.
+- **Pilot runs:** open <http://localhost:5050/?pilot=1> and use any number. They are saved with `is_pilot = 1`,
+  may reuse numbers, and are dropped by `analyze.py`.
 - **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
 - **Data** is written to `data/raw/` on the computer running the server:
   - **`results.csv`: the file for the analysis.** One row per answered task, rebuilt after every answer from
@@ -172,7 +173,7 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 - [x] Practice tasks in `app/tasks/practice.json`: one per track **for each layout** (not analyzed, may be easier)
 - [x] Similar length within each track: code 4–6 lines, text 3–4 lines (assignment: "Keep the scenarios
       reasonably similar in complexity and length"; tracks are never compared with each other)
-- [ ] Same wording style in every change request (e.g. always "keep … unchanged" or never)
+- [x] Same wording in every change request: each one ends with "; keep everything else unchanged."
 - [ ] Font for the text track (now the same monospace font as code)
 - [ ] Cross-check every scenario by hand: the expected answer is unambiguous, code and text twin say the same thing
 

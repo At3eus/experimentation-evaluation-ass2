@@ -49,6 +49,7 @@ The 16 scenarios are split into two halves, **S1** and **S2**, each with 4 corre
 - Similar length and complexity across the 16 scenarios of a track: code 4–6 lines, text 3–4 lines
   (a text twin needs fewer lines because one sentence replaces the function header and a code line).
 - Kinds of unintended change, spread evenly over S1 and S2: changed number, changed condition/boundary, removed rule, added rule.
+- Every request ends with "; keep everything else unchanged.", for correct and incorrect scenarios alike, so the wording gives no hint.
 - Every code scenario has a text twin with the same rules (same `scenario` id).
 - Practice: one task per track **for each layout**, not analyzed; feedback is shown only here.
 
