@@ -71,7 +71,7 @@ Only techniques from Lectures 3–8.
 20 participants × 8 tasks per layout = 160 responses per layout (about 80 per track), so N ≥ 30 holds and
 the z-methods apply. No per-participant differences.
 
-1. **Cleaning:** drop pilot/test runs and incomplete sessions.
+1. **Cleaning:** stack the per-participant files, drop pilot runs and incomplete sessions.
 2. **Time outliers:** response time uses correct answers only. Task times above **Q3 + 1.5·IQR**, computed per track over both layouts, are removed; the count is reported. Report the resulting N per layout, since it is smaller than for accuracy.
 3. **Descriptives** per layout and track, over all task responses: accuracy (% correct); time mean, median, SD, IQR, range.
 4. **Plots** (axes labelled, with units): accuracy by layout and track; boxplots and histograms of response time by layout and track.

@@ -11,5 +11,6 @@ venv/
 .vscode/
 
 # Data written by the running app during development (commit only the frozen final export)
-data/raw/*.csv
+data/raw/**/*.csv
+data/processed/*.csv
 !data/raw/.gitkeep

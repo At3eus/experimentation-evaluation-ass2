@@ -5,10 +5,10 @@ Responsibilities:
   - create anonymous participants; the participant number decides the list (odd -> A, even -> B).
     Test runs (number test1 / test2) never reach the server; pilot runs (?pilot=1) are saved with is_pilot = 1
   - serve the tasks for a participant's track WITHOUT the answer key
-  - score every response on the server and store it (append to CSV); ignore duplicates
-  - record how each session ended and export the data (token-protected)
-  - keep data/raw/results.csv up to date: ONE file for the analysis, one row per answered task with the
-    questionnaire answers, the expected and given answer, correctness, task time and the session timers
+  - score every response on the server; ignore duplicates
+  - store ONE CSV file per participant in data/raw/participants/, so data from several laptops can be
+    committed side by side without git conflicts (see "One file per participant" below)
+  - export all participants as one CSV (token-protected)
 
 Run:  python server.py   ->  http://localhost:5050
 Env:  PORT (default 5050), EXPORT_TOKEN (enables /api/export), FLASK_DEBUG=1 (local development only;
@@ -18,47 +18,37 @@ Env:  PORT (default 5050), EXPORT_TOKEN (enables /api/export), FLASK_DEBUG=1 (lo
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
+import re
 import secrets
 import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 ROOT = Path(__file__).resolve().parent
 TASKS_DIR = ROOT / "tasks"
 DATA_DIR = ROOT.parent / "data" / "raw"
-RESPONSES_CSV = DATA_DIR / "responses.csv"
-PARTICIPANTS_CSV = DATA_DIR / "participants.csv"
-SESSIONS_CSV = DATA_DIR / "sessions.csv"
-RESULTS_CSV = DATA_DIR / "results.csv"
+PARTICIPANTS_DIR = DATA_DIR / "participants"
 
-RESPONSE_FIELDS = [
-    "participant_id", "participant_number", "track", "list", "task_id", "scenario", "kind", "half",
-    "difficulty", "layout", "position", "answer", "correct", "time_ms", "timestamp",
-]
-PARTICIPANT_FIELDS = [
-    "participant_id", "participant_number", "track", "list", "reads_code", "programming_years",
-    "diff_familiarity", "questionnaire_ms", "is_pilot", "started_at",
-]
-SESSION_FIELDS = [
-    "participant_id", "participant_number", "status", "answered", "total",
-    "practice_ms", "tasks_ms", "total_ms", "finished_at",
-]
-# results.csv = responses joined with the participant's questionnaire and the session timers
-RESULT_FIELDS = [
+# One file per participant: data/raw/participants/[pilot-]<track>-<number, 3 digits>-<participant_id>.csv
+# e.g. code-007-1a2b3c4d.csv. It has one row per scenario of the track (16 rows) from the moment the
+# participant is created; a row's answer columns stay empty until that task is answered. Every row repeats
+# the participant's questionnaire answers and the session columns, so each file stands on its own.
+FIELDS = [
     # who
     "participant_id", "participant_number", "is_pilot", "track", "list",
     # questionnaire
     "reads_code", "programming_years", "diff_familiarity", "questionnaire_ms",
-    # task
+    # task (layout follows from list + half; position = order in which it was shown, 1-16)
     "position", "task_id", "scenario", "half", "difficulty", "kind", "layout",
     # answer: expected from the answer key, given by the participant, correct = 1 if they match
-    "expected_answer", "answer", "correct", "time_ms",
-    # session
+    "expected_answer", "answer", "correct", "time_ms", "answered_at",
+    # session: status is "unfinished" until the last task is answered, then "completed"
     "status", "answered", "total", "practice_ms", "tasks_ms", "total_ms", "started_at", "finished_at",
 ]
 TRACKS = ("code", "text")
@@ -78,40 +68,31 @@ def find_task(track: str, task_id: str) -> dict | None:
 
 
 def read_rows(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
-def append_row(path: Path, fields: list[str], row: dict) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    new_file = not path.exists()
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
-        if new_file:
-            writer.writeheader()
-        writer.writerow({k: row.get(k, "") for k in fields})
-
-
-def build_results() -> None:
-    """Rewrite results.csv from participants.csv, responses.csv and sessions.csv.
-
-    Sessions without a finish row (participant closed the page) get status "unfinished".
-    Call with `lock` held.
-    """
-    participants = {r["participant_id"]: r for r in read_rows(PARTICIPANTS_CSV)}
-    sessions = {r["participant_id"]: r for r in read_rows(SESSIONS_CSV)}
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=RESULT_FIELDS)
+def write_rows(path: Path, rows: list[dict]) -> None:
+    """Rewrite a participant file. Write to a temporary file first, so a crash never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writeheader()
-        for resp in read_rows(RESPONSES_CSV):
-            part = participants.get(resp["participant_id"], {})
-            sess = sessions.get(resp["participant_id"], {"status": "unfinished"})
-            row = {**part, **sess, **resp}
-            row["expected_answer"] = "yes" if resp.get("kind") == "correct" else "no"
-            writer.writerow({k: row.get(k, "") for k in RESULT_FIELDS})
+        writer.writerows({k: r.get(k, "") for k in FIELDS} for r in rows)
+    os.replace(tmp, path)
+
+
+def participant_file(participant_id: str) -> Path | None:
+    """The file of a participant, or None. The id is checked first, so it can't be used to reach other paths."""
+    if not re.fullmatch(r"[0-9a-f]{8}", participant_id or ""):
+        return None
+    return next(PARTICIPANTS_DIR.glob(f"*-{participant_id}.csv"), None)
+
+
+def layout_for(list_name: str, half: str) -> str:
+    """List A: S1 unified, S2 side-by-side. List B: the reverse. Same rule as assignLayouts in static/app.js."""
+    return "unified" if (half == "S1") == (list_name == "A") else "side-by-side"
 
 
 def list_for_number(number: int) -> str:
@@ -145,10 +126,8 @@ def create_participant():
     is_pilot = bool(body.get("is_pilot"))
 
     with lock:
-        if not is_pilot and any(
-            r["track"] == track and r["participant_number"] == str(number) and r["is_pilot"] != "1"
-            for r in read_rows(PARTICIPANTS_CSV)
-        ):
+        # Real participants' files start with "<track>-<number>-"; pilot files start with "pilot-".
+        if not is_pilot and any(PARTICIPANTS_DIR.glob(f"{track}-{number:03d}-*.csv")):
             return jsonify({"error": "number_used", "track": track, "participant_number": number}), 409
         participant = {
             "participant_id": uuid.uuid4().hex[:8],
@@ -162,8 +141,19 @@ def create_participant():
             "is_pilot": "1" if is_pilot else "0",
             "started_at": datetime.now(timezone.utc).isoformat(),
         }
-        append_row(PARTICIPANTS_CSV, PARTICIPANT_FIELDS, participant)
-    return jsonify(participant)
+        rows = [{
+            **participant,
+            "task_id": t["id"], "scenario": t["scenario"], "half": t["half"],
+            "difficulty": t.get("difficulty", "normal"), "kind": t["kind"],
+            "layout": layout_for(participant["list"], t["half"]),
+            "expected_answer": "yes" if t["kind"] == "correct" else "no",
+            "status": "unfinished", "answered": 0,
+        } for t in load_tasks(track)]
+        for r in rows:
+            r["total"] = len(rows)
+        name = f"{'pilot-' if is_pilot else ''}{track}-{number:03d}-{participant['participant_id']}.csv"
+        write_rows(PARTICIPANTS_DIR / name, rows)
+    return jsonify({k: participant[k] for k in ("participant_id", "participant_number", "track", "list")})
 
 
 @app.get("/api/tasks/<track>")
@@ -187,8 +177,8 @@ def get_practice(track: str):
 def save_response():
     """Body: participant_id, task_id, layout, position, answer ("yes" | "no"), time_ms.
 
-    Track, list and number come from participants.csv; scenario, kind, half, difficulty and `correct`
-    come from the task file. A second answer to the same task by the same participant is ignored.
+    The answer is stored in the participant's file and scored against the answer key (`correct`).
+    A second answer to the same task by the same participant is ignored.
     """
     body = request.get_json(force=True)
     pid, task_id, answer = body.get("participant_id"), body.get("task_id"), body.get("answer")
@@ -196,68 +186,68 @@ def save_response():
         return jsonify({"error": "bad answer or layout"}), 400
 
     with lock:
-        participant = next((r for r in read_rows(PARTICIPANTS_CSV) if r["participant_id"] == pid), None)
-        if participant is None:
+        path = participant_file(pid)
+        if path is None:
             return jsonify({"error": "unknown participant"}), 404
-        task = find_task(participant["track"], task_id)
-        if task is None:
+        rows = read_rows(path)
+        row = next((r for r in rows if r["task_id"] == task_id), None)
+        if row is None:
             return jsonify({"error": "unknown task"}), 404
-        if any(r["participant_id"] == pid and r["task_id"] == task_id for r in read_rows(RESPONSES_CSV)):
+        if row["answer"]:
             return jsonify({"ok": True, "duplicate": True})
-        append_row(RESPONSES_CSV, RESPONSE_FIELDS, {
-            "participant_id": pid,
-            "participant_number": participant["participant_number"],
-            "track": participant["track"],
-            "list": participant["list"],
-            "task_id": task_id,
-            "scenario": task["scenario"],
-            "kind": task["kind"],
-            "half": task["half"],
-            "difficulty": task.get("difficulty", "normal"),
+        row.update({
             "layout": body["layout"],
             "position": body.get("position", ""),
             "answer": answer,
-            "correct": 1 if (answer == "yes") == (task["kind"] == "correct") else 0,
+            "correct": 1 if answer == row["expected_answer"] else 0,
             "time_ms": body.get("time_ms", ""),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "answered_at": datetime.now(timezone.utc).isoformat(),
         })
-        build_results()
+        answered = sum(1 for r in rows if r["answer"])
+        for r in rows:
+            r["answered"] = answered
+        write_rows(path, rows)
     return jsonify({"ok": True})
 
 
 @app.post("/api/finish")
 def finish_session():
-    """Body: participant_id, participant_number, status ("completed"), answered, total,
-    practice_ms, tasks_ms, total_ms."""
+    """Body: participant_id, status ("completed"), practice_ms, tasks_ms, total_ms."""
     body = request.get_json(force=True)
     if body.get("status") != "completed":
         return jsonify({"error": "unknown status"}), 400
-    body["finished_at"] = datetime.now(timezone.utc).isoformat()
     with lock:
-        append_row(SESSIONS_CSV, SESSION_FIELDS, body)
-        build_results()
+        path = participant_file(body.get("participant_id"))
+        if path is None:
+            return jsonify({"error": "unknown participant"}), 404
+        rows = read_rows(path)
+        session = {k: body.get(k, "") for k in ("practice_ms", "tasks_ms", "total_ms")}
+        session["status"] = "completed"
+        session["finished_at"] = datetime.now(timezone.utc).isoformat()
+        for r in rows:
+            r.update(session)
+        write_rows(path, rows)
     return jsonify({"ok": True})
 
 
-@app.get("/api/export/<name>")
-def export_csv(name: str):
-    """Download results.csv (or responses/participants/sessions): /api/export/<name>?token=<EXPORT_TOKEN>.
+@app.get("/api/export")
+def export_csv():
+    """All participant files as one CSV: /api/export?token=<EXPORT_TOKEN>.
 
     Disabled unless the EXPORT_TOKEN environment variable is set. On the computer running the server
-    the files are simply in data/raw/.
+    the files are simply in data/raw/participants/.
     """
     token = os.environ.get("EXPORT_TOKEN", "")
     if not token or not secrets.compare_digest(request.args.get("token", ""), token):
         return jsonify({"error": "forbidden"}), 403
-    paths = {"results": RESULTS_CSV, "responses": RESPONSES_CSV,
-             "participants": PARTICIPANTS_CSV, "sessions": SESSIONS_CSV}
-    path = paths.get(name)
-    if name == "results":
-        with lock:
-            build_results()
-    if path is None or not path.exists():
-        return jsonify({"error": "no data"}), 404
-    return send_file(path, as_attachment=True)
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=FIELDS)
+    writer.writeheader()
+    with lock:
+        for path in sorted(PARTICIPANTS_DIR.glob("*.csv")):
+            writer.writerows(read_rows(path))
+    return Response(out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=results.csv"})
 
 
 if __name__ == "__main__":

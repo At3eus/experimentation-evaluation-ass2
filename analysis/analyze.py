@@ -1,10 +1,12 @@
 """Analysis of the diff-visualization experiment.
 
 Usage:
-    python analyze.py ../data/raw/results.csv
+    python analyze.py                      # reads ../data/raw/participants/*.csv
+    python analyze.py <folder or files>    # e.g. data copied from another laptop
 
-results.csv (written by the server) has one row per answered task, already joined with the participant's
-questionnaire answers, the expected answer and `correct`, and the session status and timers.
+The server writes one CSV per participant (16 rows, one per scenario, with the questionnaire answers,
+expected and given answer, `correct`, time and session timers). load() stacks them into one table
+and saves it as data/processed/results_all.csv.
 
 Plan (see docs/experiment-design.md -> "Analysis plan"):
   1. Load + clean (drop pilots, incomplete sessions)
@@ -28,14 +30,25 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / "report" / "figures"
 PROCESSED = ROOT / "data" / "processed"
+RAW = ROOT / "data" / "raw" / "participants"
 
 N_TASKS = 16              # TODO(analysis): keep in sync with the final number of scenarios
 IQR_K = 1.5               # task times > Q3 + IQR_K * IQR (per track, both layouts) are outliers
 Z_CRIT = 1.96             # two-tailed, alpha = 0.05
 
 
-def load(results_path: str) -> pd.DataFrame:
-    return pd.read_csv(results_path)
+def load(paths: list[str]) -> pd.DataFrame:
+    """Stack all participant files. Rows of tasks the participant never reached (empty answer) are dropped."""
+    files = []
+    for p in map(Path, paths or [RAW]):
+        files += sorted(p.glob("*.csv")) if p.is_dir() else [p]
+    if not files:
+        sys.exit(f"No participant files found in {paths or RAW}")
+    df = pd.concat((pd.read_csv(f, dtype={"participant_id": str}) for f in files), ignore_index=True)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    df.to_csv(PROCESSED / "results_all.csv", index=False)
+    print(f"{len(files)} participant files, {df['participant_id'].nunique()} participants")
+    return df[df["answer"].notna()]
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -103,9 +116,7 @@ def test_time(df: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    df = load(sys.argv[1])
+    df = load(sys.argv[1:])
     df = clean(df)
     df = mark_time_outliers(df)
     PROCESSED.mkdir(parents=True, exist_ok=True)

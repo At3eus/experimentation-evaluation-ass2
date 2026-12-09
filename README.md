@@ -34,7 +34,7 @@ app/                    Web application used to run the experiment
 analysis/
   analyze.py            Data cleaning, descriptive stats, plots, statistical tests
 data/
-  raw/                  CSV exported from the app (anonymous IDs only)
+  raw/participants/     one CSV per participant, written by the app (anonymous IDs only)
   processed/            Cleaned data produced by analysis/analyze.py
 docs/
   assignment.pdf        Original assignment
@@ -79,19 +79,21 @@ answers given so far are kept and the session is marked `unfinished`.
 - **Pilot runs:** open <http://localhost:5050/?pilot=1> and use any number. They are saved with `is_pilot = 1`,
   may reuse numbers, and are dropped by `analyze.py`.
 - **Another port:** `PORT=8000 app/.venv/bin/python app/server.py` (5050 is the default because macOS uses 5000).
-- **Data** is written to `data/raw/` on the computer running the server:
-  - **`results.csv`: the file for the analysis.** One row per answered task, rebuilt after every answer from
-    the three files below. Columns:
-    - participant: `participant_id`, `participant_number`, `is_pilot`, `track`, `list`
-    - questionnaire: `reads_code`, `programming_years`, `diff_familiarity`, `questionnaire_ms` (time spent on the form)
-    - task: `position`, `task_id`, `scenario`, `half`, `difficulty`, `kind`, `layout`
-    - answer: `expected_answer` (from the answer key: `yes` for correct changes, `no` for incorrect ones),
-      `answer` (given), `correct` (1 if they match), `time_ms` (from the diff being visible to the click)
-    - session: `status` (`completed`, or `unfinished` if the page was closed before the last task), `answered`,
-      `total`, `practice_ms`, `tasks_ms` (all measured tasks), `total_ms` (from Start to the end), `started_at`, `finished_at`
-  - `participants.csv`: number, track, list, questionnaire answers and `questionnaire_ms`
-  - `responses.csv`: one row per answered task, scored on the server (`correct`); repeated answers are ignored
-  - `sessions.csv`: how each test ended, how many tasks were answered, and the timers
+- **Data: one CSV file per participant** in `data/raw/participants/` on the computer running the server,
+  named `<track>-<number>-<participant_id>.csv` (e.g. `code-007-1a2b3c4d.csv`; pilot runs get a `pilot-` prefix).
+  Because every file has its own name, data from **two laptops** can be committed side by side without git
+  conflicts. Each file has 16 rows, one per scenario of the track, from the moment the participant starts;
+  a row's answer stays empty until that task is answered. Columns:
+  - participant: `participant_id`, `participant_number`, `is_pilot`, `track`, `list`
+  - questionnaire: `reads_code`, `programming_years`, `diff_familiarity`, `questionnaire_ms` (time spent on the form)
+  - task: `position` (1–16, order shown), `task_id`, `scenario`, `half`, `difficulty`, `kind`, `layout`
+  - answer: `expected_answer` (from the answer key: `yes` for correct changes, `no` for incorrect ones),
+    `answer` (given), `correct` (1 if they match), `time_ms` (from the diff being visible to the click), `answered_at`
+  - session: `status` (`completed`, or `unfinished` until the last task is answered), `answered`, `total`,
+    `practice_ms`, `tasks_ms` (all measured tasks), `total_ms` (from Start to the end), `started_at`, `finished_at`
+- **Two laptops:** both must run the same code (`git pull` first) and must **not hand out the same numbers**,
+  because each laptop only checks its own files. Split the range, e.g. laptop 1 uses 1–49, laptop 2 uses 51–99;
+  on each laptop give out numbers in order (1, 2, 3, … / 51, 52, 53, …) so odd and even keep alternating.
 - **Answer key:** the browser never receives `kind` or `unintended`, so participants cannot look up the answers.
 
 ### Two ways to run a session
@@ -118,9 +120,9 @@ makes it reachable from the internet.
 Rules while the link is public:
 - Never set `FLASK_DEBUG=1`: the Flask debugger lets anyone with the link run code on the laptop.
 - The laptop must stay on, online and with the server running until the participant has finished.
-- Data export over the link is disabled unless you start the server with `EXPORT_TOKEN=<secret>`; then it is
-  `<address>/api/export/<results|responses|participants|sessions>?token=<secret>`. Normally you don't need it: the
-  files are in `data/raw/` on the laptop.
+- Data export over the link is disabled unless you start the server with `EXPORT_TOKEN=<secret>`; then
+  `<address>/api/export?token=<secret>` downloads all participants as one CSV. Normally you don't need it: the
+  files are in `data/raw/participants/` on the laptop.
 
 ### 2. Change the scenarios
 
@@ -138,8 +140,12 @@ The script stops with an error if a scenario doesn't change exactly 2 lines, or 
 ```bash
 cd analysis
 pip install -r requirements.txt
-python analyze.py ../data/raw/results.csv
+python analyze.py                                  # all files in ../data/raw/participants/
+python analyze.py ../data/raw/participants ~/mac2   # or several folders / files
 ```
+
+It stacks the participant files, saves them as `data/processed/results_all.csv`, and drops rows of tasks that
+were never answered.
 
 ---
 
@@ -207,7 +213,7 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 - [ ] **Invite Gabriele and Giuseppe** (mandatory)
 - [ ] Reach ≥ **20 participants** total, ideally ≥ **10 per track** (Gabriele and Giuseppe count; pilots don't)
 - [ ] Track progress per track (counts only, no names)
-- [ ] Export final CSV to `data/raw/` and freeze it
+- [ ] Commit the participant files from every laptop (`git add -f data/raw/participants/*.csv`) and freeze them
 
 ### 6. Analysis — owner: Workstream D
 **Use only techniques from Lectures 3–8.** No t-test, Wilcoxon, Shapiro-Wilk, effect sizes or mixed models.
@@ -284,5 +290,6 @@ Names:
 - `main` is always runnable. Work on branches: `app/...`, `tasks/...`, `analysis/...`, `docs/...`.
 - Open a pull request, get one teammate to look at it, then merge.
 - Never commit personal data (names, emails). Participant IDs only.
-- CSVs in `data/raw/` are gitignored during development. Once data collection is over, commit the
-  frozen export with `git add -f data/raw/*.csv` so the analysis is reproducible.
+- CSVs in `data/raw/` are gitignored during development. Once data collection is over, each laptop commits
+  its participant files with `git add -f data/raw/participants/*.csv` (no conflicts: every file has its own
+  name), so the analysis is reproducible. Check that no two files share a track and number.
