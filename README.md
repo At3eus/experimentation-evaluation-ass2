@@ -71,9 +71,10 @@ code knowledge (decides the code or text track) → 2 practice tasks, one in eac
 answers given so far are kept and the session is marked `unfinished`.
 
 - **Participant number:** we give each participant a number. **Odd → list A** (S1 unified, S2 side-by-side),
-  **even → list B** (the reverse). Count separately per track (code: 1, 2, 3, …; text: 1, 2, 3, …) so A and B
-  stay balanced within each track. A number already used in the same track is refused (after the questionnaire)
-  and the participant is sent back to the start page.
+  **even → list B** (the reverse). Numbers are **unique across both tracks** and split between us (see
+  **Two laptops** below). To keep A and B balanced within each track, first ask whether the person can read code,
+  then give a number with the parity that track needs. A number already used in the same track on the same laptop
+  is refused (after the questionnaire) and the participant is sent back to the start page.
 - **Test runs:** type **`test1`** (behaves like an odd number, list A) or **`test2`** (like an even number,
   list B) as the participant number. A yellow "TEST RUN" strip is shown and **nothing is saved**.
 - **Pilot runs:** open <http://localhost:5050/?pilot=1> and use any number. They are saved with `is_pilot = 1`,
@@ -92,8 +93,12 @@ answers given so far are kept and the session is marked `unfinished`.
   - session: `status` (`completed`, or `unfinished` until the last task is answered), `answered`, `total`,
     `practice_ms`, `tasks_ms` (all measured tasks), `total_ms` (from Start to the end), `started_at`, `finished_at`
 - **Two laptops:** both must run the same code (`git pull` first) and must **not hand out the same numbers**,
-  because each laptop only checks its own files. Split the range, e.g. laptop 1 uses 1–49, laptop 2 uses 51–99;
-  on each laptop give out numbers in order (1, 2, 3, … / 51, 52, 53, …) so odd and even keep alternating.
+  because each laptop only checks its own files. The numbers are split:
+
+  | Numbers | Handed out by | Reserved |
+  |---|---|---|
+  | 1–10 | Pavlo | 1 = Giuseppe |
+  | 11–20 | Vladyslav | 11 = Gabriele |
 - **Answer key:** the browser never receives `kind` or `unintended`, so participants cannot look up the answers.
 
 ### Two ways to run a session
@@ -188,6 +193,9 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 - [x] Start page: participant number (odd → list A, even → list B) + consent; anonymous ID generated on the server
 - [x] Background form: programming experience, familiarity with diff tools, “Can you comfortably read simple code?” → track
 - [x] Practice task in **both** layouts (feedback allowed here only), with a Continue button
+- [ ] Add a short screen **before** the practice: "The next 2 tasks are practice and don't count; you will see
+      whether your answer is right." (professor's feedback, 10 Dec: it was not clear these were practice tasks).
+      Change only this text, never the diff layouts (see section 5)
 - [x] Task loop: change request + diff (unified **or** side-by-side) + question *“Does this modification implement the request without introducing any unintended changes?”* → Yes / No
 - [x] No correctness feedback during measured tasks
 - [x] Record answer, correctness, response time (ms), layout, position, list
@@ -210,36 +218,62 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 
 ### 5. Recruitment & data collection — owner: Workstream C (everyone recruits)
 - [ ] Write invitation text in `docs/recruitment.md`
-- [ ] **Invite Gabriele and Giuseppe** (mandatory)
-- [ ] Reach ≥ **20 participants** total, ideally ≥ **10 per track** (Gabriele and Giuseppe count; pilots don't)
+- [ ] **Invite Gabriele and Giuseppe** (mandatory): Gabriele = number 11, Giuseppe = number 1 (reserved)
+- [ ] Reach ≥ **20 valid participants** total, ideally ≥ **10 per track** (Gabriele and Giuseppe count; pilots and
+      excluded sessions don't, see section 6)
 - [ ] Track progress per track (counts only, no names)
-- [ ] Commit the participant files from every laptop (`git add -f data/raw/participants/*.csv`) and freeze them
+- [ ] **Don't change the diff layouts or the scenarios while collecting data.** Every participant must see the same
+      two treatments. Known issue to report instead of fixing: in side-by-side the two columns are far apart
+- [ ] Commit the participant files from every laptop: `git add data/raw/participants/ && git commit && git push`
+      (pilot files stay local). Check that no two files share a number
 
 ### 6. Analysis — owner: Workstream D
-**Use only techniques from Lectures 3–8.** No t-test, Wilcoxon, Shapiro-Wilk, effect sizes or mixed models.
+**Use only techniques from Lectures 3–9:** descriptives, z- and t-tests, confidence intervals, Cohen's d.
+No Wilcoxon, Shapiro-Wilk or mixed models.
 
-- [ ] Data cleaning: remove pilot/test runs and incomplete sessions. Time is measured on correct answers only;
-      drop task times > Q3 + 1.5·IQR (per track) and report how many were dropped
-- [ ] **N = data points (task responses), not participants** (prof, 25 Nov). For example, 20 participants × 8 tasks
-      per layout = 160 data points per layout (about 80 per track), so N ≥ 30 holds and the z-methods apply
-- [ ] Descriptive stats per layout and track, over all task responses: accuracy (% correct); time mean, median,
-      SD, IQR, range
+**Cleaning** (rules fixed before looking at any unified vs side-by-side result):
+- [ ] Drop pilot/test runs and sessions that are not `completed`
+- [ ] **Drop sessions answered without reading: median response time < 2 s.** Nobody can read a diff that fast.
+      This removes code-008 (median 0.8 s) and code-009 (0.4 s), whose accuracy (6 and 7 of 16) is at guessing
+      level; every other session so far has a median ≥ 6 s. Report how many sessions were dropped
+- [ ] Time uses **correct answers only**; drop task times > Q3 + 1.5·IQR (per track) and report how many
+
+**Descriptives and plots**
+- [ ] **N = data points (task responses), not participants** (professor, 25 Nov): 20 participants × 8 tasks per
+      layout = 160 per layout (about 80 per track)
+- [ ] Per layout and track: N; accuracy (% correct); time mean, median, SD, IQR, range
 - [ ] Plots (axes labelled, with units): accuracy by layout and track; boxplots and histograms of response time
       by layout and track
-- [ ] 95% CI: mean ± 1.96·SD/√N per layout
-- [ ] z-test unified vs side-by-side: two-tailed, α = 0.05. **No per-participant differences needed** (prof). The exact
-      procedure is taught in the next lecture; for now just collect the data
-- [ ] 6 tests: accuracy and time, each overall, for the code track and for the text track. α = 0.05 for each,
-      no correction (prof: p-value correction is not part of this course)
+
+**Tests** (two-tailed, α = 0.05; 6 tests = accuracy and time × overall, code track, text track; no correction)
+- [ ] **Unpaired (independent) comparison of the two layouts** (professor, 10 Dec). For time it has to be unpaired:
+      only correct answers are kept, so each layout has a different number of time values and they don't form pairs.
+      Accuracy uses the same test on the 0/1 `correct` values
+- [ ] With N ≥ 30 in both groups, use the z version (Lecture 9: valid for large samples even if not normal):
+      z = (mean_U − mean_S) / √(s_U²/N_U + s_S²/N_S); reject H0 if |z| > 1.96.
+      If a group has N < 30 (possible per track), use the t-table (Lecture 9) instead of 1.96
+- [ ] 95% CI per layout: mean ± 1.96·s/√N
+- [ ] **Effect size, Cohen's d** (Lecture 9: significant ≠ relevant): d = (mean_U − mean_S) / √((s_U² + s_S²)/2).
+      Report it for every test, roughly 0.2 small, 0.5 medium, 0.8 large
 - [ ] Report accuracy and time side by side (speed–accuracy trade-off)
-- [ ] Update `analysis/analyze.py` and `analysis/requirements.txt` accordingly (drop libraries no longer needed)
+
+**Code and docs**
+- [ ] Update `analysis/analyze.py` (`clean`, `ci95`, `z_test`, Cohen's d) and `docs/experiment-design.md` to this plan
 - [ ] Every test used must be explainable by every team member
 
 ### 7. Report — owner: everyone, coordinated by Workstream D
 - [ ] Use the official template: <https://docs.google.com/document/d/15bMj3uRYM_1-wCPNZNBcXN3XaaIgWIdU_XxSeQloqb4/edit?usp=sharing>
 - [ ] Sections: introduction/RQ, design, tasks, participants, procedure, results, threats to validity, conclusion
 - [ ] State clearly how incorrect answers and long times were handled
-- [ ] Threats to validity: mention the convenience sample and that 6 tests were run without p-value correction
+- [ ] Threats to validity:
+  - convenience sample, mostly students
+  - 6 tests at α = 0.05 without correction → risk of a false positive (Type I error, Lecture 9); the small text
+    track → risk of missing a real effect (Type II error)
+  - responses from the same participant are not independent
+  - side-by-side columns were far apart, which may make comparing lines harder (similar to GitHub's split view)
+  - early participants were not told clearly that the first 2 tasks were practice (fixed from participant …)
+  - hard tasks always come last (difficulty and fatigue overlap, but equally for both layouts)
+  - sessions excluded as "answered without reading" (median < 2 s)
 - [ ] Keep it short and focused (graded better than long reports)
 - [ ] Document GenAI usage in detail (from `docs/genai-usage.md`)
 - [ ] Final proofread, export PDF, submit on iCorsi
@@ -250,6 +284,12 @@ Source of all scenarios: `app/tasks/build_tasks.py` (the JSON files are generate
 - [x] *Should we run the z-test on per-participant differences?* No, differences aren't needed. The z-test will be
       covered in the next lecture; for now, collect the data.
 - [x] *Is α = 0.05 fine for all 6 tests?* Yes. P-value correction exists but is not part of this course.
+
+Professor's feedback after checking the app (10 Dec):
+- [x] The app is OK.
+- [ ] Minor: it was not clear that the first tasks were practice → add an explanation (section 3).
+- [x] Compare the layouts **unpaired**: time is taken from correct answers only, so the number of unified and
+      side-by-side values differs (section 6).
 
 ---
 
@@ -290,6 +330,6 @@ Names:
 - `main` is always runnable. Work on branches: `app/...`, `tasks/...`, `analysis/...`, `docs/...`.
 - Open a pull request, get one teammate to look at it, then merge.
 - Never commit personal data (names, emails). Participant IDs only.
-- CSVs in `data/raw/` are gitignored during development. Once data collection is over, each laptop commits
-  its participant files with `git add -f data/raw/participants/*.csv` (no conflicts: every file has its own
-  name), so the analysis is reproducible. Check that no two files share a track and number.
+- **Participant files in `data/raw/participants/` are committed** (they are anonymous). Pilot files (`pilot-*.csv`)
+  and old development CSVs in `data/raw/` stay gitignored. Each laptop commits and pushes its own files (no conflicts:
+  every file has its own name). Check that no two files share a number.
