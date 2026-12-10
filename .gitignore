@@ -10,7 +10,10 @@ venv/
 .idea/
 .vscode/
 
-# Data written by the running app during development (commit only the frozen final export)
+# Data written by the running app. Old development files in data/raw/ stay local.
 data/raw/**/*.csv
 data/processed/*.csv
 !data/raw/.gitkeep
+# Participant files ARE committed (anonymous: no names or emails). Pilot runs stay local.
+!data/raw/participants/*.csv
+data/raw/participants/pilot-*.csv
