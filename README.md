@@ -99,9 +99,11 @@ answers given so far are kept and the session is marked `unfinished`.
   |---|---|---|
   | 1–10 | Pavlo | 1 = Giuseppe |
   | 11–20 | Vladyslav | 11 = Gabriele |
+  | 31–32 | Pavlo | offline files (see (b) below) |
 - **Answer key:** the browser never receives `kind` or `unintended`, so participants cannot look up the answers.
+  Offline files don't contain it either (see (b) below).
 
-### Two ways to run a session
+### Three ways to run a session
 
 **(c) On our laptop (in person):** start the server, open <http://localhost:5050>, type the participant number,
 hand over the laptop.
@@ -128,6 +130,24 @@ Rules while the link is public:
 - Data export over the link is disabled unless you start the server with `EXPORT_TOKEN=<secret>`; then
   `<address>/api/export?token=<secret>` downloads all participants as one CSV. Normally you don't need it: the
   files are in `data/raw/participants/` on the laptop.
+
+**(b) Offline file (no server):** one HTML file per participant number, with the number already filled in. The
+person opens it in a browser on a laptop, does the study, and at the end a CSV file is downloaded (same columns and
+name as the server's files, e.g. `code-031-1a2b3c4d.csv`), which they send back. The file has **no answer key**, so
+`kind`, `expected_answer` and `correct` are empty in that CSV until you score it (step 4).
+
+1. Build the files from the current app: `python app/offline/build.py 31 32` → `app/offline/out/change-review-study-31.html`, `…-32.html`
+   (rebuild after changing the app or the scenarios; the folder is gitignored).
+2. Send **one file to one person**: the number is fixed in the file, and the number decides the list (31 → A, 32 → B).
+3. To try a file yourself without producing data, add `#test` at the end of the address in the browser
+   (a test run, like `test1`/`test2`).
+4. When a CSV comes back: `python app/offline/score.py ~/Downloads/code-031-1a2b3c4d.csv`. It fills in the three
+   columns from `app/tasks/`, saves the file into `data/raw/participants/` (the original isn't changed; a renamed
+   attachment is fine), warns if the number is already used, and never overwrites a file. Then commit it like
+   the others.
+
+A finished file can't be run a second time in the same browser: it shows the end screen with a button to download
+the CSV again.
 
 ### 2. Change the scenarios
 

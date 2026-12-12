@@ -17,3 +17,6 @@ data/processed/*.csv
 # Participant files ARE committed (anonymous: no names or emails). Pilot runs stay local.
 !data/raw/participants/*.csv
 data/raw/participants/pilot-*.csv
+
+# Offline study files (built by app/offline/build.py): send them to participants, do not commit them
+app/offline/out/
