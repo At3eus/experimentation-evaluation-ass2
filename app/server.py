@@ -99,7 +99,7 @@ def list_for_number(number: int) -> str:
     """Counterbalancing list from the participant number: odd -> A, even -> B.
 
     List A: S1 unified, S2 side-by-side. List B: the reverse (see static/app.js, assignLayouts).
-    Number participants separately per track (1, 2, 3, ... in each) so A and B stay balanced within a track.
+    Numbers are unique across both tracks; choose odd/even so that A and B stay balanced within each track.
     """
     return "A" if number % 2 == 1 else "B"
 

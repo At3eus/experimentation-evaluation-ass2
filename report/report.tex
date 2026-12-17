@@ -1,0 +1,398 @@
+% Report for Assignment 2. Compile with:  latexmk -pdf report.tex   (in this folder)
+% The figures in figures/ come from analysis/analyze.py (layouts.png is a screenshot of the application).
+% The numbers are printed by analysis/analyze.py; if the data changes, update them here.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx,float,caption}
+\usepackage{array,colortbl,xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,pdftitle={Unified or Side-by-Side? The Effect of the Diff Layout on Reviewing Changes},
+            pdfauthor={Pavlo Harabadzhiiev, Vladyslav Nechaiev}]{hyperref}
+
+\definecolor{unified}{HTML}{257DE0}
+\definecolor{sidebyside}{HTML}{F47230}
+\newcommand{\head}[1]{\textcolor{white}{\textbf{#1}}}   % header cell: white on black, as in the template
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{6pt plus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{8pt plus 2pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlist[itemize]{itemsep=1pt, topsep=2pt, parsep=0pt, leftmargin=1.2em}
+\captionsetup{font=small, labelfont=bf, labelsep=period, justification=raggedright, singlelinecheck=false, skip=4pt}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt}{2pt}
+
+\begin{document}
+
+\begin{flushleft}
+{\LARGE Unified or Side-by-Side?\\[2pt] The Effect of the Diff Layout on Reviewing Changes\par}
+\vspace{6pt}
+Pavlo Harabadzhiiev and Vladyslav Nechaiev\\[2pt]
+{\large\textcolor{gray}{Experiment 2, Experimentation \& Evaluation 2026}}
+\end{flushleft}
+\section*{Abstract}
+
+Code review tools show the same change as a unified diff (one column) or as a side-by-side diff (two columns). We tested whether this layout affects how accurately and how quickly people notice unintended changes. In a within-subject experiment, 21 participants each judged 16 short modifications, eight per layout: 16 reviewed Python code and 5, who do not read code, reviewed the same rules as plain text. Accuracy was 89.9\% with unified and 94.6\% with side-by-side diffs; the mean time of correct answers, without outliers, was 14.3~s and 15.2~s. None of our six planned tests was significant ($\alpha = 0.05$). An extra, unplanned comparison per person hinted at fewer errors with side-by-side diffs. The evidence is weak, because the code tasks were very easy and the text group was small.
+
+\section{Introduction}
+
+Before a change to a program is accepted, another developer usually reviews it, for example in a pull request on GitHub. The reviewer has to check that the change does what was requested and nothing else. An unintended change that nobody notices ends up in the product.
+
+Review tools can show the same change in two layouts. A \emph{unified} diff puts removed and added lines in one column, below each other. A \emph{side-by-side} diff puts the original and the modified version in two columns, so each version can be read on its own. If one layout made reviewers more accurate or faster, teams could improve their reviews just by changing a setting. The question is also relevant outside programming, for example when comparing two versions of a contract or of a set of rules.
+
+We ran a controlled experiment in which every participant reviewed short modifications in both layouts. For each one they decided whether it implements a change request without any unintended change. People who can read code saw Python code; the others saw the same rules written as plain text.
+
+\begin{center}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{15.58cm}|}
+\hline
+\rowcolor{black}
+\head{Hypotheses (independent variable: diff layout)} \\ \hline
+\textbf{Accuracy.} H0: there is no difference in accuracy between unified and side-by-side diffs. H1: there is a difference in accuracy between unified and side-by-side diffs. \\ \hline
+\textbf{Response time.} H0: there is no difference in the response time of correct answers between unified and side-by-side diffs. H1: there is a difference in the response time of correct answers between them. \\ \hline
+\end{tabular}
+\end{center}
+
+The two hypotheses are the two halves of our question: how accurately and how quickly. We had no reason to expect one particular layout to win, so they are two-tailed ($\alpha = 0.05$). Each one is tested for all participants, for the code track and for the text track, which gives six tests. The hypotheses were written down on 24 November and the six tests on 25 November 2026, before the first session (9 December).
+
+\section{Method}
+
+\subsection{Variables}
+
+\begin{center}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.88cm}|>{\raggedright\arraybackslash}p{10.38cm}|}
+\hline
+\rowcolor{black}
+\head{Independent variable} & \head{Levels} \\ \hline
+Diff layout & unified, side-by-side \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.88cm}|>{\raggedright\arraybackslash}p{10.38cm}|}
+\hline
+\rowcolor{black}
+\head{Dependent variable} & \head{Measurement scale} \\ \hline
+Accuracy & Ratio (0–100\%): share of correct answers; each answer is coded 1 (correct) or 0 (wrong) \\ \hline
+Response time & Ratio (measured in ms, reported in s): from the moment the diff is visible to the click on Yes or No, so it includes reading the request \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.88cm}|>{\raggedright\arraybackslash}p{10.38cm}|}
+\hline
+\rowcolor{black}
+\head{Control variable} & \head{Fixed value} \\ \hline
+Scenarios & The same 16 for everyone in a track, each seen once \\ \hline
+Correct / incorrect modifications & 8 / 8 (4 / 4 in each layout); an incorrect one has exactly one unintended change \\ \hline
+Size of a modification & Exactly 2 changed lines in every modification; 4–6 lines of code or 3–4 lines of text in total \\ \hline
+Wording & Every request ends with “keep everything else unchanged”; the question and the Yes/No buttons are always the same \\ \hline
+Look of the page & Same fonts, colours, line width and button positions in both layouts (only unified shows +/$-$ signs, only side-by-side shows line numbers) \\ \hline
+Practice and feedback & Two practice tasks, one per layout, with feedback; no feedback in the 16 measured tasks \\ \hline
+Hard tasks & Always the last four, two in each layout \\ \hline
+Device and session & Each participant did all tasks in one session on one device, so both layouts were seen under the same conditions (devices differ between participants) \\ \hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.88cm}|>{\raggedright\arraybackslash}p{10.38cm}|}
+\hline
+\rowcolor{black}
+\head{Blocking variable} & \head{Levels} \\ \hline
+Track & code, text (from the question “Can you comfortably read simple code?”) \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{Design}
+
+\textbf{Type of study:}  $\square$ Observational Study\quad $\square$ Quasi-Experiment\quad $\boxtimes$ Experiment
+
+\textbf{Number of factors:}  $\boxtimes$ Single-Factor Design\quad $\square$ Multi-Factor Design\quad $\square$ Other
+
+\textbf{Between vs. within:}  $\square$ Between Group Design\quad $\boxtimes$ Within Subject Design\quad $\square$ Other
+
+We manipulated one factor, the diff layout. Every participant worked with both layouts and is therefore their own control. We split the 16 scenarios into two halves, S1 and S2, with four correct and four incorrect modifications each. Following a Latin square arrangement (Figure~\ref{fig:design}), list A sees S1 unified and S2 side-by-side, and list B the reverse. So nobody sees a scenario twice, and every scenario is seen in both layouts. With 16 tasks, everybody gives eight answers per layout in a short session (we announced 10–15 minutes; the median was 6). Half of the modifications are correct, so always giving the same answer is right only half of the time.
+
+Each participant got a number (odd: list A, even: list B), and we chose the numbers so that the lists stay balanced within each track. The lists were therefore not assigned at random. However, they are not treatment groups: everybody gets both layouts, in a random task order. We therefore call it an experiment.
+
+To avoid an order effect, the two layouts were mixed in a random order that was different for each participant. The 12 normal scenarios came first and the 4 hard ones last, so everybody had the same practice before the hard ones. In a hard one, a limit changes only slightly, for example from “at least 90” to “more than 90” points. Track is a blocking variable: we analyse the tracks together and separately, but do not compare them with each other, because participants were not randomly assigned to them.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Latex,
+    box/.style={draw=gray, rounded corners=2pt, align=center, minimum height=1.0cm},
+    uni/.style={box, draw=unified, fill=unified, text=white, minimum width=2.9cm},
+    sbs/.style={box, draw=sidebyside, fill=sidebyside, minimum width=2.9cm}]
+  \node[box] (p) at (0,0) {Participants\\of one track\\(code or text)};
+  \node[box, minimum width=2.4cm] (a) at (3.4,0.85) {List A\\(odd number)};
+  \node[box, minimum width=2.4cm] (b) at (3.4,-0.85) {List B\\(even number)};
+  \node[uni] (a1) at (6.7,0.85) {scenarios S1\\unified};
+  \node[sbs] (a2) at (9.7,0.85) {scenarios S2\\side-by-side};
+  \node[sbs] (b1) at (6.7,-0.85) {scenarios S1\\side-by-side};
+  \node[uni] (b2) at (9.7,-0.85) {scenarios S2\\unified};
+  \node[box, minimum width=2.2cm] (ma) at (12.9,0.85) {accuracy,\\response time};
+  \node[box, minimum width=2.2cm] (mb) at (12.9,-0.85) {accuracy,\\response time};
+  \node[gray] at (8.2,1.65) {16 tasks, both layouts mixed in random order};
+  \draw[->, gray] (p.east) -- (a.west); \draw[->, gray] (p.east) -- (b.west);
+  \draw[->, gray] (a) -- (a1); \draw[->, gray] (b) -- (b1);
+  \draw[->, gray] (a2) -- (ma); \draw[->, gray] (b2) -- (mb);
+\end{tikzpicture}
+\caption{Within-subject design. Each participant sees half of the scenarios in each layout.}
+\label{fig:design}
+\end{figure}
+
+\subsection{Participants}
+
+23 people completed a session. We excluded 2 of them because their median response time was below 2 seconds (0.4–0.8~s), which is too fast to read a change. They had 6 or 7 of 16 answers right, about what guessing gives. Both were in the code track. We set this rule on 10 December, when 10 of the 21 participants had finished, after noticing such sessions and before comparing the two layouts. The exact limit does not matter: the lowest median we kept is 6.0~s, so every limit between 0.8 and 6 seconds excludes the same two sessions. This leaves \textbf{21 participants}: 16 in the code track (8 list A, 8 list B) and 5 in the text track (3 list A, 2 list B). The two instructors of the course are among them.
+
+They are a convenience sample: we asked fellow students, friends and family, in person or by message. To keep the study anonymous and short, we asked only for what we needed (Table~\ref{tab:background}), so we cannot report gender, age or profession.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.78cm}|>{\raggedleft\arraybackslash}p{0.98cm}|>{\raggedleft\arraybackslash}p{1.88cm}|>{\raggedleft\arraybackslash}p{0.98cm}|>{\raggedleft\arraybackslash}p{0.98cm}|>{\raggedleft\arraybackslash}p{2.08cm}|>{\raggedleft\arraybackslash}p{0.08cm}|>{\raggedleft\arraybackslash}p{0.66cm}|>{\raggedleft\arraybackslash}p{0.66cm}|>{\raggedleft\arraybackslash}p{0.66cm}|>{\raggedleft\arraybackslash}p{0.66cm}|>{\raggedleft\arraybackslash}p{0.66cm}|}
+\hline
+\rowcolor{black}
+\head{} & \multicolumn{5}{l|}{\head{Years of programming experience}} & \head{} & \multicolumn{5}{l|}{\head{Familiarity with diff tools}} \\
+\rowcolor{black}
+\head{} & \head{none} & \head{less than 1} & \head{1–3} & \head{3–5} & \head{more than 5} & \head{} & \head{1} & \head{2} & \head{3} & \head{4} & \head{5} \\ \hline
+code track & 1 & 2 & 8 & 1 & 4 &  & 5 & 1 & 2 & 2 & 6 \\ \hline
+text track & 3 & 2 & 0 & 0 & 0 &  & 3 & 2 & 0 & 0 & 0 \\ \hline
+\end{tabular}
+\caption{Number of participants by years of programming experience (left, none to more than 5) and by familiarity with diff tools (right, 1 = not at all to 5 = very familiar).}
+\label{tab:background}
+\end{table}
+
+\subsection{Apparatus and Materials}
+
+\textbf{Web application.} We built a small web application (Python/Flask server, JavaScript in the browser). Each task shows the change request, the diff in one layout (Figure~\ref{fig:layouts}) and the question \emph{“Does this modification implement the request without introducing any unintended changes?”} with the buttons Yes and No. The application records the answer and the time. The timer is the browser’s clock: it starts when the diff is visible and stops at the click. Of the 21 participants, 16 used a web browser connected to our server. The other 5 took part remotely: they received a single HTML file with the same tasks and the same timer and sent back the data file it produced.
+
+\textbf{Computers.} The server ran on our two laptops, both the same model: MacBook Pro 14-inch (Apple M3 Pro, 18~GB), used with Safari (version 27.2 on macOS 27.2.1 on the laptop we checked). At least one of the 16 participants used another device, because two sessions on the same laptop overlapped. The remote participants used their own devices.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=12.6cm]{figures/layouts.png}
+\caption{The same task in both layouts (columns narrower than on a normal screen). Request: “Move the check-in start from 15:00 to 14:00; keep everything else unchanged.” The correct answer is No, because the rule about 23:00 was not requested. In the text track the changed rules read “Check-in is not possible before 14:00.” and “Check-in is not possible from 23:00.”}
+\label{fig:layouts}
+\end{figure}
+
+\textbf{Scenarios.} We created 16 everyday scenarios (fees, opening hours, age limits and similar), each as a short Python function and as a text version with the same rules. The unintended changes are a changed number, a changed condition, a removed rule or an added rule. All scenarios are listed in Appendix~\ref{app:materials}.
+
+\subsection{Procedure}
+
+Each participant received a number and went through these steps:\nopagebreak
+\begin{itemize}
+  \item Welcome page with neutral instructions (“answer as accurately and as quickly as you can”) and consent.
+  \item Three background questions. The first one, about reading code, decides the track.
+  \item Two practice tasks with feedback, one in each layout, so that everybody has seen both layouts before the measurement. They are not analysed.
+  \item 16 measured tasks without feedback, followed by a thank-you page.
+\end{itemize}
+
+A session took 5.9 minutes (median; range 3.1–15.4). We did not run a formal pilot with one person from each track; one of us completed a full text session on 2 December to test the application.
+
+\section{Results}
+
+\textbf{Data preparation.} Accuracy uses all 336 answers (21 participants $\times$ 16 tasks). Response time uses only the 310 correct answers, because the time of a wrong answer does not tell how long a proper review takes. We compare means, and a few very slow answers would dominate them. We therefore removed times above Q3 + 1.5 $\times$ IQR of the track, the limit used in box plots (41.2~s for code, 47.9~s for text). This removed 27 times, about as many for unified (13) as for side-by-side (14). However, 15 of the 27 belong to two slow participants, so the rule also removes slow readers, not only interruptions.  N counts answers, not participants (as agreed with the professor).
+
+\subsection{Visual Overview}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=7.8cm]{figures/accuracy.png}\hfill
+\includegraphics[width=7.8cm]{figures/time_boxplot.png}
+\caption{Left: accuracy with 95\% confidence intervals (cut at 100\%). Right: response time of correct answers after removing the outliers of each track. Line: median; box: Q1 to Q3; whiskers: up to 1.5 $\times$ IQR from the box; dots: answers beyond the whiskers of their own box (kept in the analysis).}
+\label{fig:overview}
+\end{figure}
+
+Figure~\ref{fig:overview} shows that code participants were almost always right and equally fast in both layouts. Text participants made more errors and their times vary more; the two layouts overlap a lot there. Figure~\ref{fig:histogram} shows that most correct answers took 5 to 20 seconds, with a long tail of slow ones.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=15.9cm]{figures/time_histogram.png}
+\caption{Response time of all correct answers, in steps of 5~s. Times right of the dashed line were removed.}
+\label{fig:histogram}
+\end{figure}
+
+\subsection{Descriptive Statistics}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{2.68cm}|>{\raggedleft\arraybackslash}p{1.18cm}|>{\raggedleft\arraybackslash}p{1.58cm}|>{\raggedleft\arraybackslash}p{2.38cm}|>{\raggedleft\arraybackslash}p{1.28cm}|>{\raggedleft\arraybackslash}p{3.08cm}|}
+\hline
+\rowcolor{black}
+\head{Track} & \head{Layout} & \head{N} & \head{Correct} & \head{Accuracy (\%)} & \head{SD} & \head{95\% CI} \\ \hline
+All & unified & 168 & 151 & 89.9 & 30.2 & 85.3 – 94.5 \\ \hline
+All & side-by-side & 168 & 159 & 94.6 & 22.6 & 91.2 – 98.1 \\ \hline
+Code & unified & 128 & 123 & 96.1 & 19.5 & 92.7 – 99.5 \\ \hline
+Code & side-by-side & 128 & 126 & 98.4 & 12.5 & 96.3 – 100.0 \\ \hline
+Text & unified & 40 & 28 & 70.0 & 46.4 & 55.6 – 84.4 \\ \hline
+Text & side-by-side & 40 & 33 & 82.5 & 38.5 & 70.6 – 94.4 \\ \hline
+\end{tabular}
+\caption{Accuracy per layout. A five-number summary is not useful here, because each answer is only 0 or 1. Confidence intervals are cut at 100\%.}
+\label{tab:accuracy}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.98cm}|>{\raggedright\arraybackslash}p{2.18cm}|>{\raggedleft\arraybackslash}p{0.78cm}|>{\raggedleft\arraybackslash}p{0.78cm}|>{\raggedleft\arraybackslash}p{0.78cm}|>{\raggedleft\arraybackslash}p{1.28cm}|>{\raggedleft\arraybackslash}p{0.78cm}|>{\raggedleft\arraybackslash}p{0.88cm}|>{\raggedleft\arraybackslash}p{0.98cm}|>{\raggedleft\arraybackslash}p{0.78cm}|>{\raggedleft\arraybackslash}p{2.28cm}|}
+\hline
+\rowcolor{black}
+\head{Track} & \head{Layout} & \head{N} & \head{Min} & \head{Q1} & \head{Median} & \head{Q3} & \head{Max} & \head{Mean} & \head{SD} & \head{95\% CI} \\ \hline
+All & unified & 138 & 2.8 & 9.1 & 12.7 & 18.3 & 38.4 & 14.3 & 7.9 & 13.0 – 15.6 \\ \hline
+All & side-by-side & 145 & 3.0 & 9.1 & 12.9 & 20.5 & 47.8 & 15.2 & 8.4 & 13.9 – 16.6 \\ \hline
+Code & unified & 111 & 4.1 & 9.5 & 13.1 & 18.5 & 38.4 & 14.7 & 7.4 & 13.3 – 16.0 \\ \hline
+Code & side-by-side & 113 & 4.5 & 9.1 & 12.9 & 18.4 & 36.0 & 14.7 & 7.5 & 13.4 – 16.1 \\ \hline
+Text & unified & 27 & 2.8 & 5.7 & 9.2 & 16.5 & 38.2 & 12.7 & 9.6 & 9.1 – 16.4 \\ \hline
+Text & side-by-side & 32 & 3.0 & 7.2 & 13.9 & 24.1 & 47.8 & 17.0 & 11.2 & 13.1 – 20.9 \\ \hline
+\end{tabular}
+\caption{Response time in seconds (correct answers, outliers removed). The 95\% confidence interval is mean ${}\pm 1.96 \cdot s/\sqrt{N}$ (approximate for the group with N = 27).}
+\label{tab:time}
+\end{table}
+
+Table~\ref{tab:accuracy} shows the accuracy and Table~\ref{tab:time} the response time. In plain English: out of 100 answers, about 90 were right with unified and about 95 with side-by-side diffs. A typical correct answer (the median) took about 13 seconds in both layouts. Only in the text track do the medians differ clearly (9.2~s with unified, 13.9~s with side-by-side). The standard deviations are large: single answers differ much more from each other than the two layouts do. The 95\% confidence interval is the range in which we expect the true mean to be, with 95\% confidence; it is wide for the text track because there are few answers.
+
+Of the 26 errors, 19 were missed unintended changes (13 unified, 6 side-by-side) and 7 were false alarms (4 and 3).
+
+\subsection{Inferential Statistics}\label{sec:tests}
+
+We compared the mean of the two layouts, $\bar{x}_U$ (unified) and $\bar{x}_S$ (side-by-side), with
+\[ z = \frac{\bar{x}_U - \bar{x}_S}{\sqrt{\dfrac{s_U^2}{N_U} + \dfrac{s_S^2}{N_S}}} \]
+and reject H0 if $|$z$|$ $>$ 1.96 (two-tailed, $\alpha = 0.05$). This is the two-sample version of the z-score from the lectures, which compares one sample with a known mean: the denominator combines the standard errors of both means. The z-score can be used for large samples (N $\geq$ 30) even if the data is not normally distributed. Only the text track has fewer than 30 times in one group ($N_U$ = 27), so there we took the critical value from the t-table. For small samples the t-table assumes normally distributed data; our times have a long tail (Figure~\ref{fig:histogram}), so this one result is only approximate.
+
+A within-subject design is usually compared with a paired test. We planned an \emph{unpaired} one, because time uses only correct answers, so the layouts have different numbers of values, and because nobody saw the same scenario in both layouts, so single answers do not form pairs. We use the same test for accuracy. This plan was fixed on 10 December, following the professor’s feedback, when 10 of the 21 participants had finished, but before we compared the layouts.
+
+Cohen's $d = (\bar{x}_U - \bar{x}_S) \,/\, \sqrt{(s_U^2 + s_S^2)/2}$ says how large a difference is compared with the spread of the data (about 0.2 is small, 0.5 medium, 0.8 large).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.48cm}|>{\raggedleft\arraybackslash}p{2.68cm}|>{\raggedleft\arraybackslash}p{1.88cm}|>{\raggedleft\arraybackslash}p{1.58cm}|>{\raggedleft\arraybackslash}p{1.18cm}|>{\raggedleft\arraybackslash}p{1.58cm}|>{\raggedright\arraybackslash}p{2.18cm}|}
+\hline
+\rowcolor{black}
+\head{Test} & \head{Unified $-$ side-by-side} & \head{Score} & \head{Critical value} & \head{p} & \head{Cohen’s d} & \head{H0} \\ \hline
+Accuracy, all & $-$4.8 pp & z = $-$1.64 & 1.96 & 0.10 & $-$0.18 & not rejected \\ \hline
+Accuracy, code & $-$2.3 pp & z = $-$1.15 & 1.96 & 0.25 & $-$0.14 & not rejected \\ \hline
+Accuracy, text & $-$12.5 pp & z = $-$1.31 & 1.96 & 0.19 & $-$0.29 & not rejected \\ \hline
+Time, all & $-$0.9~s & z = $-$0.98 & 1.96 & 0.33 & $-$0.12 & not rejected \\ \hline
+Time, code & $-$0.1~s & z = $-$0.06 & 1.96 & 0.95 & $-$0.01 & not rejected \\ \hline
+Time, text & $-$4.3~s & t = $-$1.58 & 2.01 & $>$ 0.10 & $-$0.41 & not rejected \\ \hline
+\end{tabular}
+\caption{The six tests (pp = percentage points). A negative difference means that unified was less accurate or faster. For the text time we used the t-table with 27 + 32 $-$ 2 = 57 degrees of freedom (row 50, the next lower one).}
+\label{tab:tests}
+\end{table}
+
+\textbf{We cannot reject H0 in any of the six tests.} In plain English: if the layout made no difference, a difference at least as large as the one in overall accuracy ($-$4.8 percentage points, p = 0.10, Table~\ref{tab:tests}) would still appear by chance in about 10 of 100 such studies. We reject H0 only if this happens in fewer than 5 of 100. The effects are small or close to zero; the largest is the time in the text track (d = $-$0.41, between small and medium). Keeping the outliers does not change any decision.
+
+\textbf{Extra check (not planned).} After seeing these results we also compared each participant with themselves (paired t-test on one difference per person). For accuracy over all 21 participants this is just significant, in favour of side-by-side ($t = {}$$-$2.17, critical value 2.09). It is not significant within either track, nor for time. We do not rely on it: six participants did better with side-by-side, one with unified and 14 had no difference at all, so the differences are not normally distributed. Without any one of these six, the result is no longer significant.
+
+\section{Discussion}
+
+\subsection{Compare Hypothesis to Results}
+
+\textbf{Accuracy.} H0 is not rejected: 89.9\% of the answers were right with unified and 94.6\% with side-by-side diffs (Table~\ref{tab:accuracy}), and this difference is not significant (Table~\ref{tab:tests}). \textbf{Response time.} H0 is not rejected: the means are 14.3~s and 15.2~s (Table~\ref{tab:time}), also not significant (Table~\ref{tab:tests}). The same holds within each track. So our data does not support H1. This does not prove that the layouts are equal: we may have missed a real effect (Type II error), for three reasons:
+\begin{itemize}
+  \item \textbf{The code tasks were too easy.} Accuracy was above 96\% in both layouts (Table~\ref{tab:accuracy}). When almost everybody is right, no layout can be clearly better.
+  \item \textbf{The changes were short.} With 3 to 6 lines, everything is visible at once in both layouts. The layout may matter more in long files, where the reader has to search and remember.
+  \item \textbf{The text track was small.} The differences were largest there (12.5 percentage points and 4.3~s, Table~\ref{tab:tests}), but with 5 people they are too uncertain to be significant.
+\end{itemize}
+
+More unintended changes were missed with unified (13) than with side-by-side (6). But three of the 13 come from one text scenario (hotel), and we planned no test for this, so it is only an idea.
+
+\subsection{Limitations and Threats to Validity}\label{sec:threats}
+
+\textbf{Internal validity}
+\begin{itemize}
+  \item \emph{Practice.} One instructor told us it was not clear that the first two tasks were practice; a pilot would probably have shown this.
+\end{itemize}
+
+\textbf{External validity}
+\begin{itemize}
+  \item \emph{Participants.} This is a small convenience sample (5 instead of 10 in the text track). The two instructors knew the purpose of the study. The results may not hold for professional reviewers.
+  \item \emph{Tasks.} Real pull requests are longer and often less precise; our results hold only for short changes.
+\end{itemize}
+
+\textbf{Statistics}
+\begin{itemize}
+  \item \emph{Dependent answers.} We count answers, but the 16 answers of one person are not independent, and the unpaired test ignores that the same people used both layouts. So p-values and intervals are approximate.
+  \item \emph{Errors.} Testing six times at $\alpha = 0.05$ increases the risk of a Type I error. We also looked at the results with 20 participants and added one more afterwards; no planned test was significant before or after. The extra check was chosen after we knew the results, so it could well be a Type I error.
+\end{itemize}
+
+A future study needs longer and harder changes and a larger text track.
+
+\subsection{Conclusions}
+
+Does the diff layout affect how accurately and how quickly people notice unintended changes? With 21 participants we found no clear effect on either. For people who read code, our data gives no clear reason to prefer one layout for changes of a few lines. An unplanned check hints at slightly fewer errors with side-by-side diffs, but it is too weak to rely on. For people who do not program, our sample is too small.
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{Materials}\label{app:materials}
+
+\textbf{Welcome page and consent.} “In this study you will see a series of short changes to rules (or to small pieces of code). For each change you get a \emph{request} describing what should change. Your job is to decide whether the change does exactly what was requested, without any other changes. Changes are shown in different visual formats. Please answer as accurately and as quickly as you can. The study takes about 10–15 minutes and is anonymous.” Checkbox: “I agree to take part and to have my anonymous answers recorded.”
+
+\textbf{Background questions.} (1) “Can you comfortably read simple code (e.g. a few lines of Python)?” Yes / No. (2) “Years of programming experience”: none, less than 1, 1–3, 3–5, more than 5. (3) “How familiar are you with tools that show differences between two versions (e.g. GitHub, Word track changes)?” 1 (not at all) to 5 (very familiar).
+
+\textbf{Scenarios.} Every request ends with “; keep everything else unchanged.” The code and the text version have the same request and the same changes.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.78cm}|>{\raggedright\arraybackslash}p{2.28cm}|>{\raggedright\arraybackslash}p{7.08cm}|>{\raggedright\arraybackslash}p{4.48cm}|}
+\hline
+\rowcolor{black}
+\head{Half} & \head{Scenario} & \head{Change request} & \head{Unintended change} \\ \hline
+S1 & library-fee & Increase the daily late fee from CHF 0.25 to CHF 0.50 for members and from CHF 0.50 to CHF 1.00 for everyone else & – (correct modification) \\ \hline
+S1 & parking & Raise the hourly price from CHF 1 to CHF 2 on weekends and from CHF 2 to CHF 3 on weekdays & – (correct modification) \\ \hline
+S1 & cinema & Raise the child age limit from 12 to 14, and lower the age for the senior price from 70 to 65 & – (correct modification) \\ \hline
+S1 & delivery (hard) & Make free delivery apply only to orders above CHF 50 (an order of exactly CHF 50 now pays for delivery), and raise the delivery fee from CHF 6 to CHF 7 & – (correct modification) \\ \hline
+S1 & gym (hard) & On weekdays, let members enter from 6:00 instead of 7:00 & Weekend opening boundary changed: entry at exactly 8:00 no longer allowed ($<$ became $<$=) \\ \hline
+S1 & event & Raise the maximum group size from 4 to 6 & Payment rule removed \\ \hline
+S1 & pool & Lower the child price from CHF 6 to CHF 4 & Evening adult price changed from 7 to 8 \\ \hline
+S1 & hotel & Move the check-in start from 15:00 to 14:00 & New rule added: no check-in from 23:00 \\ \hline
+S2 & bike & Increase the deposit from CHF 50 to CHF 80 and the electric bike price from CHF 12 to CHF 15 per hour & – (correct modification) \\ \hline
+S2 & museum & Open at 10:00 instead of 11:00 on Sundays, and at 8:00 instead of 9:00 on other days & – (correct modification) \\ \hline
+S2 & coffee & Give a free coffee after 8 stamps instead of 10, and raise the large coffee price from CHF 5 to CHF 6 & – (correct modification) \\ \hline
+S2 & grades (hard) & An A should now require more than 90 points (exactly 90 gives a B), and lower the limit for a C from 60 to 55 points & – (correct modification) \\ \hline
+S2 & phone & Increase the included data from 5 GB to 10 GB & Monthly price changed from 30 to 35 \\ \hline
+S2 & borrowing (hard) & Allow members to borrow up to 8 books instead of 5 & Non-member limit boundary changed ($<$= 2 became $<$ 2) \\ \hline
+S2 & car-rental & Lower the minimum driver age from 21 to 20 & License-years rule removed \\ \hline
+S2 & parcel & Raise the maximum parcel weight from 20 kg to 30 kg & New price rule added: parcels over 10 kg cost 18 \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Reproduction Package}
+
+The reproduction package is our GitHub repository:
+
+\url{https://github.com/At3eus/experimentation-evaluation-ass2}
+
+It contains the application (\texttt{app/}), all scenarios, the raw data with one CSV file per participant (\texttt{data/raw/participants/}), the analysis script (\texttt{analysis/analyze.py}) and the source of this report (\texttt{report/report.tex}). Running \texttt{python analysis/analyze.py} recreates all tables with results, Figures~\ref{fig:overview} and~\ref{fig:histogram} and most numbers in the text. The two excluded sessions (participants 8 and 9) are in the folder and are removed by the script. Number 12 is missing because it was only a test run, not a participant; we deleted its file.
+
+\section{Use of GenAI Tools}\label{app:genai}
+
+We used one GenAI tool, Claude Opus 5.5 (in Claude Code), in all phases of the assignment. We collected the data ourselves.
+\begin{itemize}
+  \item \emph{Application and scenarios.} Claude wrote most of the code and the scenarios. A script checks the number of changed lines and the balance of S1 and S2, and a course instructor looked at the application.
+  \item \emph{Analysis plan.} Claude summarised the slides and proposed the tests and the rules for removing data. We compared the plan with the lectures and changed it after the professor’s answers.
+  \item \emph{Analysis.} Claude wrote the analysis script and the plots. A second Claude agent recomputed all statistics from the raw data without seeing the script, with the same results.
+  \item \emph{Report.} Claude wrote the first draft, and other Claude agents reviewed it. Pavlo then read it and decided what to change.
+\end{itemize}
+The full log, with dates and names, is in \texttt{docs/genai-usage.md} in the repository.
+
+\end{document}

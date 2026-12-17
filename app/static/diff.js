@@ -22,8 +22,7 @@ function renderUnified(rows) {
     if (before !== null) lines.push(`<div class="line del"><span class="sign">-</span>${escapeHtml(before)}</div>`);
     if (after !== null) lines.push(`<div class="line add"><span class="sign">+</span>${escapeHtml(after)}</div>`);
   }
-  // TODO(app): group consecutive modified rows like GitHub does (all "-" lines, then all "+" lines)?
-  //            Decide as a team and keep it identical across all tasks.
+  // Not grouped like on GitHub (all "-" lines, then all "+" lines): see the report, section 4.2.
   return `<div class="diff unified">${lines.join("")}</div>`;
 }
 

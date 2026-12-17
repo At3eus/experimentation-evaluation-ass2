@@ -1,4 +1,4 @@
-/* TODO(app): polish. Keep both diff layouts visually identical apart from arrangement. */
+/* Keep both diff layouts visually identical apart from arrangement. */
 :root {
   --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de;
   --del-bg: #ffebe9; --del-fg: #82071e; --add-bg: #dafbe1; --add-fg: #116329;
